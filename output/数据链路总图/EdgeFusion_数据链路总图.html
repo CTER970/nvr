@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>EdgeFusion 边侧 NVR · 数据链路总图</title>
+<style>
+  html,body{margin:0;padding:0;background:#f8fafc;}
+  #canvas{position:relative;width:1800px;height:1640px;background:#f8fafc;
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#0f172a;overflow:hidden;}
+  .abs{position:absolute;box-sizing:border-box;}
+  .box{border-radius:10px;padding:9px 14px;border:1.6px solid #cbd5e1;background:#fff;
+    box-shadow:0 1px 3px rgba(15,23,42,.07);}
+  .titlebar{border-radius:8px;color:#fff;font-weight:700;font-size:15.5px;
+    display:flex;align-items:center;padding:0 14px;letter-spacing:.2px;box-shadow:0 1px 3px rgba(15,23,42,.15);}
+  .t{font-weight:700;font-size:14px;color:#0f172a;margin-bottom:2px;line-height:1.38;}
+  .b{font-size:12.6px;color:#334155;line-height:1.62;}
+  .muted{color:#64748b;}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;background:#eef2f7;
+    border-radius:3px;padding:0 3px;color:#0f172a;}
+  .chip{display:inline-block;background:#dbeafe;border:1px solid #93c5fd;border-radius:6px;
+    padding:1px 7px;font-size:12.3px;font-weight:700;color:#1e40af;margin:0 2px;}
+  .chipG{background:#d1fae5;border-color:#6ee7b7;color:#065f46;}
+  .chipP{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6;}
+  .chipA{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+  .blue{border-color:#60a5fa;} .blue .t{color:#1d4ed8;}
+  .green{border-color:#34d399;} .green .t{color:#047857;}
+  .purple{border-color:#a78bfa;} .purple .t{color:#6d28d9;}
+  .amber{border-color:#f59e0b;} .amber .t{color:#b45309;}
+  .dashed{border-style:dashed;border-color:#60a5fa;background:#f8fbff;}
+  .dashedA{border-style:dashed;border-color:#d97706;background:#fffdf5;}
+  .hi{background:#ecfdf5;border-color:#10b981;}
+  .hi .t{color:#065f46;}
+  .indigo{background:#eef2ff;border-color:#6366f1;} .indigo .t{color:#4338ca;}
+  .corr{background:#fff1f2;border:2px solid #fb7185;}
+  .corr .ct{font-weight:700;font-size:13.6px;color:#9f1239;margin-bottom:2px;}
+  .corr .cb{font-size:12.4px;color:#4c0519;line-height:1.62;}
+  .corr .cf{font-size:12.4px;color:#881337;font-weight:600;margin-top:6px;}
+</style>
+</head>
+<body>
+<div id="canvas">
+
+  <!-- ===== 标题 ===== -->
+  <div class="abs" style="left:60px;top:22px;width:1680px;">
+    <div style="font-size:28px;font-weight:800;letter-spacing:.5px;">EdgeFusion 边侧 NVR · 数据链路总图</div>
+    <div style="font-size:13.4px;color:#64748b;margin-top:3px;">以当前源码为准 · 框 = 模块 / 状态　箭头 = 数据流方向　同一列内自上而下依次发生　（函数名可在对应 .c 文件中直接检索）</div>
+  </div>
+
+  <!-- ===== 端侧 V821 ===== -->
+  <div class="abs box indigo" style="left:60px;top:100px;width:600px;height:100px;">
+    <div class="t">端侧 V821（RISC-V，板外设备）· 只做视频源</div>
+    <div class="b">MIPI CSI 摄像头 → ISP → VENC <b>H.264 硬编码</b> → RTSP 推流</div>
+    <div class="b"><code>rtsp://&lt;V821_IP&gt;:8554/ch0</code>　只推流：不录像、不检测</div>
+  </div>
+
+  <!-- ===== ① 拉流 ===== -->
+  <div class="abs box" style="left:60px;top:270px;width:1680px;height:132px;border-color:#2563eb;background:#eff6ff;">
+    <div class="t" style="font-size:15px;color:#1d4ed8;">① 拉流 · stream_receiver.c — 全链路唯一的 AVPacket 生产者（receiver_thread 单线程主循环）</div>
+    <div class="b"><code>avformat_open_input</code>（rtsp_transport / analyzeduration=5s / probesize=10MB / fflags=+discardcorrupt）→ <code>av_read_frame(ic, &amp;pkt)</code> 每取出 1 个视频包（H.264 压缩包，只引用缓冲不拷贝），本轮循环内依次派发给三条路线；三路只读借用，末尾 <code>av_packet_unref(&amp;pkt)</code> 归还。</div>
+    <div class="b" style="margin-top:2px;">派发顺序：<span class="chip">① recorder_write_packet</span> → <span class="chip chipG">② frame_grabber_feed</span> → <span class="chip chipP">③ rtsp_server_on_packet</span>　—— 三个函数都跑在<b>同一个拉流线程</b>上；某一路初始化失败/出错只降级它自己（录像连续写失败 &gt;20 次才断开重连）</div>
+    <div class="b muted" style="font-size:12.2px;">首次连上源流后：recorder 全局只建一次（重连沿用）；frame_grabber、rtsp_server 初始化成功后置标志，失败则重连时再试。取包失败 → 关输入 → 等 rtsp_reconnect_s 秒 → 重连。</div>
+  </div>
+
+  <!-- ===== 三条路线的标题 ===== -->
+  <div class="abs titlebar" style="left:60px;top:466px;width:520px;height:42px;background:#2563eb;">路线 A · 录像主线 —— 只 remux，不解码不转码</div>
+  <div class="abs titlebar" style="left:620px;top:466px;width:560px;height:42px;background:#059669;">路线 B · 抽帧旁路 —— 软解 → 缩放 → JPEG，只留 1 张</div>
+  <div class="abs titlebar" style="left:1220px;top:466px;width:520px;height:42px;background:#7c3aed;">路线 C · RTSP 转发旁路 —— 原样 H.264，不解码</div>
+
+  <!-- ===== 路线 A ===== -->
+  <div class="abs box blue" style="left:60px;top:524px;width:520px;height:92px;">
+    <div class="t">recorder.c · recorder_write_packet(pkt, is_key, ts)</div>
+    <div class="b">① <code>waiting_key=1</code>：段首必须是关键帧，之前的非关键帧直接丢弃</div>
+    <div class="b">② 段已写、当前包是关键帧、且 ts − seg_start_ts ≥ segment_seconds → 关旧段 → <code>cleanup_disk</code> 删最旧 → 开新段</div>
+  </div>
+  <div class="abs box blue" style="left:60px;top:634px;width:520px;height:88px;">
+    <div class="t">av_packet_clone 拷一份 → av_packet_rescale_ts(1/90000) → av_interleaved_write_frame</div>
+    <div class="b">fragmented MP4：<code>movflags=+frag_keyframe+empty_moov+default_base_moof</code></div>
+    <div class="b">只在关键帧处切 fragment；输出时基固定 1/90000，不转码，CPU 几乎为零</div>
+  </div>
+  <div class="abs box blue" style="left:60px;top:740px;width:520px;height:72px;">
+    <div class="t">落盘：storage_dir/rec_YYYYmmdd_HHMMSS_NN.mp4</div>
+    <div class="b">每段一个可独立播放的 MP4；剩余空间低于 storage_min_free_mb 时从最旧段删起（不删当前段）</div>
+  </div>
+  <div class="abs box dashed" style="left:60px;top:826px;width:520px;height:92px;">
+    <div class="t" style="color:#1d4ed8;">读盘出口（不在实时链路上）· web.c · serve_file()</div>
+    <div class="b">GET <code>/rec/&lt;文件名&gt;</code> → 直接读 storage_dir 下的 MP4 → HTTP Range → 206 Partial Content 分片</div>
+    <div class="b">→ 浏览器 &lt;video&gt; 边下边播、拖动 seek；数据来自上面已落盘的文件</div>
+  </div>
+
+  <!-- ===== 路线 B ===== -->
+  <div class="abs box green" style="left:620px;top:524px;width:560px;height:92px;">
+    <div class="t">frame_grabber.c · frame_grabber_feed(pkt)　（拉流线程，必须串行调用）</div>
+    <div class="b"><code>avcodec_send_packet</code> → <code>avcodec_receive_frame</code>：软解 H.264 → YUV 帧</div>
+    <div class="b">1 个包可能解出 0 / 1 / 多帧，循环取到 EAGAIN / EOF 为止；坏包只跳过这一包，始终返回 0</div>
+  </div>
+  <div class="abs box green" style="left:620px;top:634px;width:560px;height:82px;">
+    <div class="t">emit_jpeg_from_frame()：节流 → 缩放 → 编码</div>
+    <div class="b">按 target_fps 节流（now_us，CLOCK_MONOTONIC，间隔内直接丢帧）→ <code>sws_scale</code> 等比缩放 → MJPEG 编码（YUVJ420P）</div>
+  </div>
+  <div class="abs box hi" style="left:620px;top:734px;width:560px;height:74px;">
+    <div class="t">共享状态：最新 1 张 JPEG（g_jpeg，g_lock 互斥保护）</div>
+    <div class="b">覆盖写、无队列：消费慢了只会拿到「更新」的一张，不补旧帧。取帧一律返回 malloc 拷贝，调用方 free。</div>
+  </div>
+  <div class="abs box green" style="left:620px;top:826px;width:272px;height:204px;">
+    <div class="t">消费者 1 · web.c · serve_mjpeg()</div>
+    <div class="b">GET <code>/stream</code>：一次 GET 后连接不断</div>
+    <div class="b">每 200ms（写死，≈5fps 上限）调 <code>frame_grabber_get_jpeg</code> 取一份拷贝</div>
+    <div class="b">multipart/x-mixed-replace 持续写 socket → 浏览器 &lt;img&gt; 原生显示</div>
+    <div class="b muted">另：GET /api/snapshot 取单张，无帧回 503</div>
+  </div>
+  <div class="abs box green" style="left:908px;top:826px;width:272px;height:204px;">
+    <div class="t">消费者 2 · cloud_ai.c · ai_thread()</div>
+    <div class="b">每 1/ai_fps 秒取一张 malloc 拷贝（定时轮询，不等新帧）</div>
+    <div class="b">base64 → 拼请求体 → HTTPS POST 云端多模态模型 → 解析文本里的 JSON 事件</div>
+    <div class="b">event_type == "none" → 丢弃；否则 <code>event_bus_publish</code></div>
+    <div class="b muted">ai_enable=0 或 token 空 → 线程直接退出</div>
+  </div>
+
+  <!-- ===== 路线 C ===== -->
+  <div class="abs box purple" style="left:1220px;top:524px;width:520px;height:84px;">
+    <div class="t">rtsp_server.c · rtsp_server_on_packet(pkt, tb)</div>
+    <div class="b"><code>parse_nalus</code> 按起始码切出 NALU；pkt-&gt;pts 经源流 time_base 换算成 90kHz 的 RTP 时间戳</div>
+  </div>
+  <div class="abs box purple" style="left:1220px;top:626px;width:520px;height:84px;">
+    <div class="t">send_nal_to_client()：一个 NALU 一包，或 FU-A 分片</div>
+    <div class="b">NALU ≤ 载荷上限 → 单 NAL 包；装不下 → FU-A（类型 28）分片；最后一个 NALU 的最后一包置 marker</div>
+    <div class="b">TCP 发送失败累计 fail_count &gt; 3 → 停止给该客户端发（playing=0）</div>
+  </div>
+  <div class="abs box purple" style="left:1220px;top:728px;width:520px;height:84px;">
+    <div class="t">出网：TCP interleaved 或 UDP 单播（SETUP 时按客户端请求选定）</div>
+    <div class="b">TCP：'$' + 通道号 + 16 位长度，复用 RTSP 控制连接；UDP：往 client_port 发 RTP</div>
+    <div class="b">发送是同步 send，跑在拉流线程里：收得慢的 TCP 客户端会阻塞拉流线程</div>
+  </div>
+  <div class="abs box purple" style="left:1220px;top:830px;width:520px;height:78px;">
+    <div class="t">RTSP 客户端（VLC / 播放器）</div>
+    <div class="b"><code>rtsp://&lt;板子IP&gt;:&lt;rtsp_server_port&gt;/track0</code></div>
+    <div class="b">收到的是原始 H.264 码流（RTP 载荷），由播放器自己解码显示；网关不做解码</div>
+  </div>
+
+  <!-- ===== 事件链 ===== -->
+  <div class="abs" style="left:1080px;top:1030px;width:660px;height:30px;background:#d97706;border-radius:6px;color:#fff;font-weight:700;font-size:13.6px;display:flex;align-items:center;padding:0 10px;box-sizing:border-box;">事件链：cloud_ai（唯一发布者）→ event_bus → alarm</div>
+
+  <div class="abs box amber" style="left:620px;top:1078px;width:360px;height:118px;">
+    <div class="t">event_bus.c · event_bus_publish(ev, jpeg, sz)</div>
+    <div class="b">① 持 g_lock：INSERT INTO events（SQLite）</div>
+    <div class="b">② 快照写 snapshots/evt_&lt;id&gt;.jpg，路径 UPDATE 回库</div>
+    <div class="b">③ 放锁后同步回调每个订阅者（当前只有 alarm）</div>
+  </div>
+  <div class="abs box amber" style="left:1000px;top:1078px;width:340px;height:118px;">
+    <div class="t">alarm.c · on_event() → alarm_thread</div>
+    <div class="b">event_type 命中 trigger_types 且 conf ≥ min_conf</div>
+    <div class="b">→ pthread_cond_signal 唤醒报警线程</div>
+    <div class="b">→ sysfs GPIO：LED + 蜂鸣器亮 alarm 时长（-1 = 该路禁用）</div>
+  </div>
+  <div class="abs box dashedA" style="left:1360px;top:1078px;width:380px;height:118px;">
+    <div class="t" style="color:#b45309;">浏览器事件页 / 回放（全部是 HTTP 拉取，不是推送）</div>
+    <div class="b">GET <code>/api/events</code> → serve_events 查 SQLite；GET <code>/snap/&lt;id&gt;</code> → serve_snapshot 读快照</div>
+    <div class="b">GET <code>/rec/&lt;文件&gt;</code> → serve_file 读盘（见路线 A 底部）；GET <code>/api/status</code> → 汇总各模块状态</div>
+  </div>
+
+  <!-- ===== 路线 D 控制链 ===== -->
+  <div class="abs box" style="left:60px;top:1238px;width:1680px;height:122px;border-color:#f59e0b;background:#fffbeb;">
+    <div class="t" style="font-size:14.6px;color:#b45309;">路线 D · 控制链 —— 浏览器改配置 / 读状态（web.c：每个连接一个 client_thread 并发处理）</div>
+    <div class="b"><b>改：</b>POST <code>/api/config</code> → serve_config_post → validate_conf 校验 → <code>conf_save</code>（写 .tmp + fsync + rename 原子替换）→ <code>conf_apply_hot</code> 逐模块下发：<span class="chip chipA">alarm_reload</span><span class="chip chipA">cloud_ai_reload（仅启用状态翻转才停/起线程）</span><span class="chip chipA">frame_grabber_set_target_fps</span><span class="chip chipA">stream_receiver_set_segment_seconds</span></div>
+    <div class="b"><b>读：</b>GET <code>/api/config</code> → serve_config_get（token 掩码回显）　·　GET <code>/api/status</code> → serve_status（stream_receiver_get_status 含录像状态 / rtsp_server_client_count / cloud_ai_get_status / event_bus_count）</div>
+  </div>
+
+  <!-- ===== 概念纠偏 ===== -->
+  <div class="abs corr" style="left:60px;top:1380px;width:1680px;height:212px;border-radius:10px;padding:10px 16px;box-sizing:border-box;">
+    <div style="font-weight:800;font-size:15.6px;color:#be123c;">先对一下概念：你的描述 vs 源码实际（看完图再回头核对这三条）</div>
+    <div style="display:flex;gap:18px;margin-top:6px;">
+      <div style="width:33%;">
+        <div class="ct">① 「先录像处理完，再软解 H.264」—— 不成立</div>
+        <div class="cb">录像只做 remux（拷包、重打时间戳、写 MP4），全程不解码，也没有「处理完」这一步：当前段一直在写。三路是同一个 AVPacket 的三次派发——同一拉流线程里按「录像 → 抽帧 → 转发」顺序调用，逻辑上是<b>三条并行旁路</b>，抽帧、转发都不依赖录像结果。</div>
+      </div>
+      <div style="width:33%;">
+        <div class="ct">② 「软解成 JPEG 供浏览 / 云 AI」—— 对，但只留最新 1 张</div>
+        <div class="cb">软解 → 缩放 → MJPEG 编码确实在 frame_grabber；产物是<b>覆盖写的 1 张共享 JPEG</b>（有锁、无队列）。Web 预览每 200ms 来取一份，云 AI 每 1/ai_fps 秒来取一份，两者共用这一张；云 AI 是定时轮询，不是每帧上云。</div>
+      </div>
+      <div style="width:34%;">
+        <div class="ct">③ 「两条实时浏览：JPEG 和原码流」—— 对，形态完全不同</div>
+        <div class="cb"><b>MJPEG</b>：解出来的 JPEG，HTTP multipart/x-mixed-replace，浏览器 &lt;img&gt; 原生可显，帧间隔写死 200ms（≈5fps 上限）。<b>RTSP</b>：原始 H.264 打 RTP（单 NAL / FU-A），要 VLC 等播放器自己解码。同源、不同形态、不同通道、不同线程（各自 web 连接线程 / 拉流线程）。</div>
+      </div>
+    </div>
+    <div class="cf">补一句：实时「推」只有两处 —— MJPEG 连接（一次 GET 后持续写）与 RTP 会话；录像回放、事件列表、快照、状态、配置全都是浏览器 HTTP 主动「拉」。</div>
+  </div>
+
+  <!-- ===== 箭头层 ===== -->
+  <svg width="1800" height="1640" style="position:absolute;left:0;top:0;pointer-events:none;">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+      </marker>
+    </defs>
+    <g fill="none" stroke="#475569" stroke-width="2.2">
+      <!-- V821 -> receiver -->
+      <path d="M360,200 V266" marker-end="url(#ah)"/>
+      <!-- receiver -> 三列 -->
+      <path d="M320,402 V462" marker-end="url(#ah)"/>
+      <path d="M900,402 V462" marker-end="url(#ah)"/>
+      <path d="M1480,402 V462" marker-end="url(#ah)"/>
+      <!-- 路线 A 内部 -->
+      <path d="M320,616 V630" marker-end="url(#ah)"/>
+      <path d="M320,722 V736" marker-end="url(#ah)"/>
+      <path d="M320,812 V824" marker-end="url(#ah)"/>
+      <!-- 路线 B 内部 + 分叉 -->
+      <path d="M900,616 V630" marker-end="url(#ah)"/>
+      <path d="M900,716 V730" marker-end="url(#ah)"/>
+      <path d="M900,808 V816 H756 V822" marker-end="url(#ah)"/>
+      <path d="M900,816 H1044 V822" marker-end="url(#ah)"/>
+      <!-- 路线 C 内部 -->
+      <path d="M1480,608 V622" marker-end="url(#ah)"/>
+      <path d="M1480,710 V724" marker-end="url(#ah)"/>
+      <path d="M1480,812 V826" marker-end="url(#ah)"/>
+      <!-- cloud_ai -> event_bus -->
+      <path d="M1044,1032 V1040 H800 V1074" marker-end="url(#ah)"/>
+      <!-- event_bus -> alarm -->
+      <path d="M980,1137 H997" marker-end="url(#ah)"/>
+      <!-- event_bus -> 浏览器拉取（虚线） -->
+      <path d="M800,1196 V1220 H1550 V1199" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+    </g>
+    <g font-family="Microsoft YaHei, sans-serif" font-size="12.4" fill="#334155">
+      <text x="374" y="224">RTSP 拉流（rtsp_transport = tcp / udp）· 断线按 rtsp_reconnect_s 重连</text>
+      <text x="374" y="244">av_read_frame 取到 1 个 H.264 压缩包（AVPacket）</text>
+    </g>
+  </svg>
+
+</div>
+</body>
+</html>

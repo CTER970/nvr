@@ -1,0 +1,6 @@
+来源 .zcode/env_fix_2026-12-16/环境修复报告.md，2026-12-18 晚间续做，以下保留原行号。
+7  ## 续做进展（2026-12-18 15:00–21:15：两板连热点、端到端出流、开机自恢复）
+17  | V821 出流 | `rtsp://10.38.47.182:8554/ch0`（轨道 `track1`）。RTSP 实流按 RTP 时间戳和帧数算都是 **1920×1080、20fps**（电脑拉 12 秒 241 帧、8 秒 161 帧，IMX6ULL 录下的 MP4 头也是 20.20fps），码率 1.7–2.3 Mbps，GOP 100 帧。上午按 `main_file_path` 落盘文件算出的 14.9fps 与此不一致，原因没查。电脑、IMX6ULL 都实拉成功 |
+19  | V821 开机 | 重启实测两次（脚本定稿前后各一次）：都是 36 秒时已自动连上热点（地址不变）并自动出流，adb 正常 |
+22  | IMX6ULL 解码 | 单核 792MHz、489MB 内存。软解这份 1080p 码流：离线解 580 帧用 50 秒（11.5fps），另一段 104 帧用 13 秒（7.9fps）；实时拉流＋解码只跑到 3.5fps。**码流 20fps，板子软解只有 8–12fps，解不过来** |
+23  | 网关部署 | 板上没有网关和配置。二进制在虚拟机 `/home/book/EdgeFusion/edgefusion_gateway/build/edgefusion_gateway`（366,652 字节，12-15 编），它需要的库板上都有（`libavformat.so.58` 58.29.100、`libavcodec.so.58` 58.54.100、`libavutil.so.56`、`libswscale.so.5`、`libswresample.so.3`、`libcurl.so.4`、`libssl/libcrypto.so.1.1`、`libsqlite3.so.0` 0.8.6、`libjson-c.so.4`，glibc 2.30 ≥ 需要的 2.28），**没在板上试跑过** |

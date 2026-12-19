@@ -1,0 +1,1239 @@
+### date(local) Mon Dec 14 13:06:46     2026
+$ ssh board 'sh -n ...; sh /tmp/ef_envcheck/stage/interruption_test.sh; cat /tmp/ef_envcheck/interruption_test.txt'
+syntax ok
+
+################ before ################
+--- before (board time 18:56:59)
+{"stream":{"connected":true,"width":1920,"height":1080,"fps":15,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   315761 1970-01-01 18:56:57.938467465 +0000 rec_19700101_185616_60.mp4
+
+################ T0: stop the test source ################
+source stopped at 18:57:00
+--- outage +6s (board time 18:57:06)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   330863 1970-01-01 18:57:01.718467465 +0000 rec_19700101_185616_60.mp4
+--- outage +30s (board time 18:57:31)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   330863 1970-01-01 18:57:01.718467465 +0000 rec_19700101_185616_60.mp4
+--- outage +60s (board time 18:58:01)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   330863 1970-01-01 18:57:01.718467465 +0000 rec_19700101_185616_60.mp4
+
+################ T0+60: restart the test source ################
+source restarted at 18:58:01
+tcp        0      0 127.0.0.1:9554          0.0.0.0:*               LISTEN      
+--- restart +10s (board time 18:58:13)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   345717 1970-01-01 18:58:10.808467474 +0000 rec_19700101_185616_60.mp4
+--- restart +40s (board time 18:58:43)
+{"stream":{"connected":true,"width":1920,"height":1080,"fps":15,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   374996 1970-01-01 18:58:43.328467478 +0000 rec_19700101_185616_60.mp4
+--- restart +80s (board time 18:59:23)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   418880 1970-01-01 18:59:21.148467482 +0000 rec_19700101_185616_60.mp4
+--- restart +140s (board time 19:00:23)
+{"stream":{"connected":false,"width":0,"height":0,"fps":0,"recording":true,"cur_segment":"rec_19700101_185616_60.mp4","bitrate_kbps":0},"rtsp_server":{"clients":0},"cloud_ai":{"enabled":false,"running":true},"events_total":0}
+-rw------- 1 root root   465825 1970-01-01 18:55:16.778467453 +0000 rec_19700101_185416_58.mp4
+-rw------- 1 root root   465825 1970-01-01 18:56:16.748467460 +0000 rec_19700101_185516_59.mp4
+-rw------- 1 root root   484706 1970-01-01 19:00:18.078467489 +0000 rec_19700101_185616_60.mp4
+
+################ gateway log lines since T0 ################
+[1970-01-01 18:57:02] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连
+[1970-01-01 18:57:02] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:57:05] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:05] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:08] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:08] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:11] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:11] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:14] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:14] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:17] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:17] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:20] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:20] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:23] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:23] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:26] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:26] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:29] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:29] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:32] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:32] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:35] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:35] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:38] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:38] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:41] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:41] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:44] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:44] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:47] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:47] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:50] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:50] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:53] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:53] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:56] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:56] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:57:59] [ERROR] [stream_receiver.c:63] 打开 RTSP 失败: rtsp://127.0.0.1:9554/ch0 (Connection refused)
+[1970-01-01 18:57:59] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连...
+[1970-01-01 18:58:04] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:04] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:04] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:04] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:04] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:04] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:05] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:05] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:10] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:12] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:12] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:17] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:17] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:18] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:18] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:24] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:24] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:24] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:24] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:24] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:25] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:25] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:30] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:31] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:32] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:32] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:32] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:32] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:32] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:32] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:37] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:37] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:38] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:38] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:43] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:43] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:43] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:43] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:43] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:43] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:44] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:44] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:49] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:49] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:50] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:51] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:51] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:51] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:51] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:58:55] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:56] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:58:57] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:58:57] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:02] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:02] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:03] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:03] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:08] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:08] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:08] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:08] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:09] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:09] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:14] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:15] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:16] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:16] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:21] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:21] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:22] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:22] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:27] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:27] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:28] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:28] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:33] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:33] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:34] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:35] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:35] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:40] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:40] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:41] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:41] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:46] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:46] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:47] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:47] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:52] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:52] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:52] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:52] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:53] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 18:59:53] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 18:59:58] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 18:59:59] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:00] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 19:00:00] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 19:00:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:05] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:06] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 19:00:06] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 19:00:11] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 19:00:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:11] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:12] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:13] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:13] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:13] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:13] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:13] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 19:00:13] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+[1970-01-01 19:00:18] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 15/1 fps
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:18] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [recorder.c:320] 写帧失败 ret=-22
+[1970-01-01 19:00:19] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连
+[1970-01-01 19:00:19] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连...
+
+################ new stdout/stderr lines since T0 ################
+[tcp @ 0x738378e0] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7223db20] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x71072070] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x72237340] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226ae70] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226b700] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x738378e0] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7223db20] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x71072070] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x72237340] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226ae70] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226b700] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x738378e0] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7223db20] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x71072070] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x72237340] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226ae70] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x7226b700] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[tcp @ 0x738378e0] Connection to tcp://127.0.0.1:9554?timeout=0 failed: Connection refused
+[mp4 @ 0x7383aea0] Timestamps are unset in a packet for stream 0. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620001)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626001 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 18000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 24000
+[mjpeg @ 0x73836650] Invalid pts (24000) <= last (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 48000
+[mjpeg @ 0x73836650] Invalid pts (48000) <= last (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 78000
+[mjpeg @ 0x73836650] Invalid pts (78000) <= last (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620002)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626002 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 18000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 24000
+[mjpeg @ 0x73836650] Invalid pts (24000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 48000
+[mjpeg @ 0x73836650] Invalid pts (48000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 78000
+[mjpeg @ 0x73836650] Invalid pts (78000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626003 >= 126000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 18000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 30000
+[mjpeg @ 0x73836650] Invalid pts (30000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 60000
+[mjpeg @ 0x73836650] Invalid pts (60000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620003)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 126000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626004 >= 132000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620004)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626005 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620005)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626006 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 12000
+[mjpeg @ 0x73836650] Invalid pts (12000) <= last (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 18000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 30000
+[mjpeg @ 0x73836650] Invalid pts (30000) <= last (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 60000
+[mjpeg @ 0x73836650] Invalid pts (60000) <= last (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620006)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626007 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620007)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626008 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620008)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626009 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 36000
+[mjpeg @ 0x73836650] Invalid pts (36000) <= last (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 66000
+[mjpeg @ 0x73836650] Invalid pts (66000) <= last (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620009)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626010 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620010)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626011 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620011)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626012 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620012)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626013 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620013)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626014 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620014)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626015 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 18000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 24000
+[mjpeg @ 0x73836650] Invalid pts (24000) <= last (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 42000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 48000
+[mjpeg @ 0x73836650] Invalid pts (48000) <= last (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 78000
+[mjpeg @ 0x73836650] Invalid pts (78000) <= last (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620015)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626016 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620016)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626017 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620017)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626018 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620018)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626019 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 66000
+[mjpeg @ 0x73836650] Invalid pts (66000) <= last (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620019)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626020 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 30000
+[mjpeg @ 0x73836650] Invalid pts (30000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 60000
+[mjpeg @ 0x73836650] Invalid pts (60000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 72000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620020)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626021 >= 126000
+[mjpeg @ 0x73836650] Warning: AVFrame.pts=? trying to guess (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 6000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 12000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 18000
+[mjpeg @ 0x73836650] Invalid pts (18000) <= last (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 24000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 30000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 36000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 42000
+[mjpeg @ 0x73836650] Invalid pts (42000) <= last (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 48000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 54000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 60000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 66000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 72000
+[mjpeg @ 0x73836650] Invalid pts (72000) <= last (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 78000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 84000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 90000
+[mjpeg @ 0x73836650] Invalid pts (90000) <= last (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 96000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 102000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 108000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 114000
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 120000
+[mjpeg @ 0x73836650] Invalid pts (120000) <= last (322620021)
+[mp4 @ 0x7383aea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 322626022 >= 126000
+### end 19:00:24
+[ssh exit=0]
