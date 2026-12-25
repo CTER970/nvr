@@ -1,9 +1,21 @@
 /*
- * web.c — 内嵌 Web 服务（HTTP API + 单页管理界面）
- *
- * 提供状态查询、配置管理、录像浏览、报警控制等 REST 接口，
- * 并托管前端单页应用。
+ * web.c —— 输出端和控制端: 自写的小型 HTTP 服务, 提供预览、录像回放、事件查看和配置修改
+ * 上游: main.c 的 main (web_start、web_stop); 网络: 浏览器发来的 HTTP 请求, 每个连接一个线程
+ * 下游: frame_grabber.c 的 frame_grabber_get_jpeg (预览和抓图);
+ *       stream_receiver.c 的 stream_receiver_get_status;
+ *       rtsp_server.c 的 rtsp_server_client_count; cloud_ai.c 的 cloud_ai_get_status;
+ *       event_bus.c 的 event_bus_count、event_bus_query_filtered、event_bus_get;
+ *       conf.c 的 conf_save、conf_apply_hot (保存配置);
+ *       文件: 录像目录、快照文件、web_root 下的静态文件
+ * 数据: 每个响应的头部都带 Connection: close, 发完就断开. g_cfg 是本模块的配置副本,
+ *       保存配置成功后才整份替换
+ * 生命周期: 监听线程由 web_start 创建、web_stop 等它退出;
+ *           每个连接的线程用 pthread_detach 分离, 没有人等它
+ * 说明: 本模块没有锁. 已知缺陷: 一个连接线程整份替换 g_cfg 时,
+ *       同时读 g_cfg 的连接线程读到的值不保证完整.
+ *       一次请求只 recv 一遍请求头 (最多 4095 字节), 请求体按 Content-Length 补读
  */
+
 #include "web.h"
 #include "log.h"
 #include "conf.h"
@@ -29,6 +41,10 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+/* 全局状态. g_running 由 web_start 和 web_stop 改, 监听线程和 serve_mjpeg 的循环读;
+ * g_listen_fd 由监听线程建、web_stop 关; g_tid 是监听线程.
+ * g_bind、g_port、g_storage_dir、g_web_root 在 web_start 里抄一次, 之后只读;
+ * g_cfg 是本模块的配置副本: web_start 抄一次, 之后 serve_config_post 在保存成功后整份替换 */
 static volatile int g_running = 0;
 static pthread_t    g_tid;
 static int          g_listen_fd = -1;
@@ -38,8 +54,8 @@ static char         g_storage_dir[256];
 static char         g_web_root[256];
 static gateway_conf_t g_cfg;
 
-/* ─── URL 解码 ─── */
-/* 原地解码 URL 中的加号和百分号转义。 */
+/* 原地解码: 加号变空格, 百分号加两位十六进制变成对应的字节.
+ * 只有 handle_client_inner (解码路径) 和 serve_events (解码 type 参数) 用 */
 static void url_decode(char *s)
 {
     char *p = s;
@@ -58,8 +74,8 @@ static void url_decode(char *s)
     *p = 0;
 }
 
-/* ─── 按扩展名取 MIME 类型 ─── */
-/* 根据文件扩展名返回 HTTP Content-Type。 */
+/* 按文件扩展名取 Content-Type, 不认识的扩展名一律给 application/octet-stream.
+ * 只有 serve_static 调用 */
 static const char *mime_type(const char *path)
 {
     const char *ext = strrchr(path, '.');
@@ -78,8 +94,9 @@ static const char *mime_type(const char *path)
     return "application/octet-stream";
 }
 
-/* ─── JSON 字符串转义 ─── */
-/* 将普通字符串转义为可嵌入 JSON 的文本。 */
+/* 把 s 转义成能放进 JSON 字符串的文本, 写进 dst (最多 cap 字节, 超出的部分丢掉), 返回写出的长度.
+ * 只处理双引号、反斜杠、换行、回车、制表符这五种, 其余控制字符直接丢掉, 汉字原样拷贝.
+ * 只有 serve_events 和 serve_event_detail 调用 */
 static int json_escape(char *dst, size_t cap, const char *s)
 {
     size_t o = 0;
@@ -99,8 +116,8 @@ static int json_escape(char *dst, size_t cap, const char *s)
     return (int)o;
 }
 
-/* ─── 发送最小 HTTP 响应 ─── */
-/* 发送带状态码、类型和可选正文的最小 HTTP 响应。 */
+/* 发一个最小的 HTTP 响应: 状态行、Content-Type、Content-Length、Connection: close, 再发正文.
+ * 认识的状态码只有 200、206、400、403、404、405, 别的一律按 500 发. send 的返回值不检查 */
 static void send_http(int cfd, int code, const char *ctype, const char *body, int body_len)
 {
     const char *status = (code == 200) ? "200 OK" :
@@ -124,14 +141,18 @@ static void send_http(int cfd, int code, const char *ctype, const char *body, in
     if (body && body_len > 0) send(cfd, body, body_len, 0);
 }
 
-/* 使用通用 HTTP 响应格式发送 JSON。 */
+/* 按 JSON 类型发正文; 各处理函数都用它发 JSON 响应 */
 static void send_json(int cfd, int code, const char *body, int len)
 {
     send_http(cfd, code, "application/json; charset=utf-8", body, len);
 }
 
-/* ─── 静态文件服务 ─── */
-/* 从 Web 根目录读取并发送静态文件。 */
+/*
+ * 职责: 把 web_root 下的一个静态文件发给客户端
+ * 调用: handle_client_inner, GET 请求没匹配上其他路径时 (兜底)
+ * 数据: 路径直接拼在 g_web_root 后面, 含 ".." 的回 403; 是目录时改发它下面的 index.html;
+ *       打不开回 404. 整个文件按 32KB 一块循环发出, 不支持 Range
+ */
 static void serve_static(int cfd, const char *url_path)
 {
     /* 根路径 "/" 默认返回 index.html */
@@ -180,8 +201,13 @@ static void serve_static(int cfd, const char *url_path)
     close(fd);
 }
 
-/* ─── MJPEG 预览流 ─── */
-/* 持续取得最新 JPEG，并以 multipart MJPEG 流发送。 */
+/*
+ * 职责: MJPEG 预览: 一次请求之后不停地把最新一帧 JPEG 推给浏览器, 直到连接断开或服务停止
+ * 调用: handle_client_inner, GET /stream
+ * 数据: 每一帧都是 frame_grabber_get_jpeg 给的拷贝, 发完就释放. 对内是轮询 frame_grabber 取最新帧,
+ *       对浏览器是一次 GET 之后持续推. 发得慢只会拖住这个连接自己的线程
+ * 退出: send 失败 (客户端断开)、g_running 被 web_stop 清零、连续 100 次 (约 10 秒) 取不到帧
+ */
 static void serve_mjpeg(int cfd)
 {
     const char *header =
@@ -210,12 +236,14 @@ static void serve_mjpeg(int cfd)
         if (send(cfd, jpeg, sz, 0) < 0) { free(jpeg); break; }
         send(cfd, "\r\n", 2, 0);
         free(jpeg);
+        /* 已知缺陷: 这里的间隔写死 200 毫秒, 预览最高约 5 帧每秒,
+         * web_mjpeg_fps 调到 5 以上不会让预览更快 */
         usleep(200 * 1000);
     }
 }
 
-/* ─── 单张 JPEG 抓图 ─── */
-/* 返回 frame_grabber 中当前最新的一张 JPEG。 */
+/* 把 frame_grabber 里最新的一张 JPEG 发出去; 还没有帧时回 503.
+ * 由 handle_client_inner 在 GET /api/snapshot 时调用 */
 static void serve_snapshot_jpeg(int cfd)
 {
     uint8_t *jpeg = NULL;
@@ -236,8 +264,13 @@ static void serve_snapshot_jpeg(int cfd)
     free(jpeg);
 }
 
-/* ─── /api/status：状态汇总 ─── */
-/* 汇总网关运行状态并返回 JSON。 */
+/*
+ * 职责: 把各模块的运行状态汇成一个 JSON 发出去
+ * 调用: handle_client_inner, GET /api/status
+ * 数据: 状态来自 stream_receiver_get_status、rtsp_server_client_count、
+ *       cloud_ai_get_status、event_bus_count; 取不到状态的模块按未连接或未启用填.
+ *       结果拼进 4096 字节的栈上缓冲
+ */
 static void serve_status(int cfd)
 {
     char json[4096];
@@ -246,7 +279,7 @@ static void serve_status(int cfd)
     stream_status_t ss;
     int have_stream = (stream_receiver_get_status(&ss) == 0);
 
-    /* recorder 由 stream_receiver 持有；其状态已含 recording/cur_segment/bitrate */
+    /* 录像状态不用另外查: stream_receiver_get_status 的结果里已经带了录像、当前段和码率 */
 
     int rtsp_clients = rtsp_server_client_count();
 
@@ -257,7 +290,6 @@ static void serve_status(int cfd)
 
     off += snprintf(json + off, sizeof(json) - off, "{");
 
-    /* 拉流状态 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"stream\":{");
     if (have_stream) {
@@ -274,11 +306,9 @@ static void serve_status(int cfd)
     }
     off += snprintf(json + off, sizeof(json) - off, "}");
 
-    /* RTSP 预览转发 */
     off += snprintf(json + off, sizeof(json) - off,
         ",\"rtsp_server\":{\"clients\":%d}", rtsp_clients);
 
-    /* 云端 AI */
     off += snprintf(json + off, sizeof(json) - off,
         ",\"cloud_ai\":{");
     if (have_ai) {
@@ -292,7 +322,6 @@ static void serve_status(int cfd)
     }
     off += snprintf(json + off, sizeof(json) - off, "}");
 
-    /* 事件总数 */
     off += snprintf(json + off, sizeof(json) - off,
         ",\"events_total\":%ld", total_events);
 
@@ -300,18 +329,22 @@ static void serve_status(int cfd)
     send_json(cfd, 200, json, off);
 }
 
-/* ─── /api/recordings：录像段列表 ─── */
-/* 字符串降序比较（用于录像按名字=时间戳降序，最新在前） */
+/* strcmp 的反序: 给 serve_recordings 里的 qsort 用, 让文件名按降序排, 新的在前 */
 static int strcmp_desc(const char *a, const char *b)
 {
     return strcmp(b, a);
 }
 
-/* 扫描录像目录并返回按时间降序排列的文件列表。 */
+/*
+ * 职责: 列出录像目录 (g_storage_dir) 里的 .mp4 文件, 按文件名降序 (新的在前) 拼成 JSON 发出去
+ * 调用: handle_client_inner, GET /api/recordings
+ * 数据: 文件名和大小先收进动态数组, 按需加倍; 目录打不开或内存不够时回一个空列表 [],
+ *       数组扩容失败时只返回已经收集到的文件
+ */
 static void serve_recordings(int cfd)
 {
-    /* 先收集文件名+大小到动态数组，再排序（按名字降序=最新在前），最后生成 JSON。
-     * 用动态分配避免固定缓冲区溢出——录像文件多时（数百个）固定 8KB 缓冲会截断。 */
+    /* 先把文件名和大小收进动态数组, 排序后再拼 JSON. 用动态分配是因为录像文件多时 (几百个)
+     * 固定大小的缓冲会装不下 */
     DIR *d = opendir(g_storage_dir);
     if (!d) {
         const char *e = "[]";
@@ -340,7 +373,7 @@ static void serve_recordings(int cfd)
         if (cnt >= cap) {
             cap *= 2;
             struct rec_entry *nl = realloc(list, sizeof(struct rec_entry) * cap);
-            if (!nl) break;      /* 放不下就到此为止，已收集的照常返回 */
+            if (!nl) break;      /* 数组扩容失败: 到此为止, 已收集的照常返回 */
             list = nl;
         }
         strncpy(list[cnt].name, name, sizeof(list[cnt].name) - 1);
@@ -350,11 +383,11 @@ static void serve_recordings(int cfd)
     }
     closedir(d);
 
-    /* 按名字降序（最新在前）——文件名含时间戳 rec_YYYYMMDD_HHMMSS_NN.mp4 */
+    /* 按文件名降序: 文件名里带时间戳 (rec_YYYYmmdd_HHMMSS_NN.mp4), 字典序就是时间顺序 */
     qsort(list, cnt, sizeof(struct rec_entry),
           (int (*)(const void *, const void *))strcmp_desc);
 
-    /* 计算所需缓冲区大小：每条最大 {"name":"<255>","size":<20>} ≈ 290 字节 */
+    /* 按每个名字的长度估算 JSON 的大小, 另留 16 字节余量 */
     size_t need = 2;  /* "[]" */
     for (int i = 0; i < cnt; i++)
         need += strlen(list[i].name) + 32 + (i ? 1 : 0);
@@ -375,8 +408,12 @@ static void serve_recordings(int cfd)
     free(list);
 }
 
-/* ─── /rec/<name>：MP4 录像（支持 Range） ─── */
-/* 按可选 HTTP Range 读取并发送指定录像文件。 */
+/*
+ * 职责: 把一个录像段发给客户端, 支持 HTTP Range 只取文件的一部分 (拖动进度条用)
+ * 调用: handle_client_inner, GET /rec/<name>; range_hdr 是请求里的 Range 头, 没有就是 NULL
+ * 数据: 路径直接拼在 g_storage_dir 后面, 含 ".." 的回 403, 打不开回 404.
+ *       带 Range 且写的是 bytes= 时回 206 和 Content-Range, 否则回 200 发整个文件
+ */
 static void serve_file(int cfd, const char *name, const char *range_hdr)
 {
     char path[512];
@@ -403,6 +440,9 @@ static void serve_file(int cfd, const char *name, const char *range_hdr)
         if (dash && *(dash + 1) >= '0' && *(dash + 1) <= '9') {
             end = strtol(dash + 1, NULL, 10);
         }
+        /* 越界的值不回 416, 而是收回来: start 越界从头开始, end 越界取到文件末尾.
+         * 已知缺陷: bytes=-N (只要末尾 N 字节) 会被当成 0 到 N; end 小于 start 时
+         * Content-Length 是负数, 正文为空 */
         if (start < 0 || start >= total) start = 0;
         if (end < 0 || end >= total) end = total - 1;
         partial = 1;
@@ -445,8 +485,17 @@ static void serve_file(int cfd, const char *name, const char *range_hdr)
     close(fd);
 }
 
-/* ─── /api/events：事件列表 ─── */
-/* 解析筛选和分页参数，并返回事件列表。 */
+/*
+ * 职责: 按条件列出事件, 拼成 JSON 发出去
+ * 调用: handle_client_inner, GET /api/events; query 是查询串,
+ *       支持 limit、offset、type 三个参数, 都可以不带
+ * 数据: limit 默认 50, 允许 1 到 200; offset 小于 0 时按 0; type 最多取 31 个字节, 再做 URL 解码.
+ *       JSON 缓冲不够时加倍; 加倍时内存不够就不发响应, 直接断开.
+ *       已知缺陷: 结果数组只有 64 个位置, limit 超过 64 也只返回 64 条.
+ *       已知缺陷: 每条记录只预留 512 字节, 而一条记录转义后能超过 512 字节
+ *       (光 description 就能到 510 字节). 超长时 snprintf 截断, off 仍按完整长度累加:
+ *       结果 JSON 中间夹着没初始化的字节; 最后一条超长时, 末尾写 "]" 的位置已经越过缓冲区
+ */
 static void serve_events(int cfd, const char *query)
 {
     int limit = 50, offset = 0;
@@ -475,6 +524,7 @@ static void serve_events(int cfd, const char *query)
                                      type_filter[0] ? type_filter : NULL, offset);
 
     size_t cap = 4096;
+    /* 已知缺陷: malloc 的返回值不检查 */
     char *json = malloc(cap);
     int off = 0;
     off += snprintf(json + off, cap - off, "[");
@@ -508,8 +558,8 @@ static void serve_events(int cfd, const char *query)
     free(json);
 }
 
-/* ─── /api/event/<id>：单条事件 ─── */
-/* 按 ID 查询并返回单条事件详情。 */
+/* 按 id 取一条事件发出去, 没有这个 id 时回 404.
+ * 由 handle_client_inner 在 GET /api/event/<id> 时调用 */
 static void serve_event_detail(int cfd, long id)
 {
     event_t ev;
@@ -530,8 +580,10 @@ static void serve_event_detail(int cfd, long id)
     send_json(cfd, 200, json, off);
 }
 
-/* ─── /snap/evt_<id>.jpg：事件抓拍 ─── */
-/* 校验事件快照名称后读取并发送对应 JPEG。 */
+/* 把事件的快照 JPEG 发出去: name 必须是 evt_<id>.jpg,
+ * 快照路径取自 event_bus 里这条事件的 jpeg_path.
+ * 名字含 ".."、查不到事件、事件没有快照、文件打不开, 这四种情况都回 404.
+ * 由 handle_client_inner 在 GET /snap/<name> 时调用 */
 static void serve_snapshot(int cfd, const char *name)
 {
     if (strstr(name, "..")) {
@@ -568,8 +620,14 @@ static void serve_snapshot(int cfd, const char *name)
     close(fd);
 }
 
-/* ─── /api/config GET：读取配置（敏感字段掩码） ─── */
-/* 返回当前配置，并对敏感凭据做掩码处理。 */
+/*
+ * 职责: 把本模块的配置副本 g_cfg 拼成 JSON 发出去
+ * 调用: handle_client_inner, GET /api/config
+ * 数据: 键名和 conf.h 里的字段名一致. 凭据掩码: anthropic_auth_token 只回显前 8 个字符
+ *       (不足 8 个时什么都不回显), 后面接 ****; mqtt_pass 只回显有没有设置.
+ *       结果拼进 4096 字节的栈上缓冲.
+ *       已知缺陷: 字段值不做 JSON 转义, 值里带双引号时这个响应不是合法的 JSON
+ */
 static void serve_config_get(int cfd)
 {
     char json[4096];
@@ -578,25 +636,21 @@ static void serve_config_get(int cfd)
 
     off += snprintf(json + off, sizeof(json) - off, "{");
 
-    /* RTSP 拉流 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"rtsp_url\":\"%s\",\"rtsp_sub_url\":\"%s\",\"rtsp_timeout_us\":%ld,"
         "\"rtsp_transport\":\"%s\",\"rtsp_reconnect_s\":%d,",
         c->rtsp_url, c->rtsp_sub_url, c->rtsp_timeout_us,
         c->rtsp_transport, c->rtsp_reconnect_s);
 
-    /* RTSP 转发服务 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"rtsp_server_enable\":%s,\"rtsp_server_port\":%d,",
         c->rtsp_server_enable ? "true" : "false", c->rtsp_server_port);
 
-    /* 录像 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"storage_dir\":\"%s\",\"segment_seconds\":%d,\"storage_min_free_mb\":%ld,"
         "\"segment_prefix\":\"%s\",",
         c->storage_dir, c->segment_seconds, c->storage_min_free_mb, c->segment_prefix);
 
-    /* AI（token 掩码） */
     off += snprintf(json + off, sizeof(json) - off,
         "\"ai_enable\":%s,\"ai_fps\":%d,\"ai_frame_width\":%d,\"ai_jpeg_quality\":%d,"
         "\"ai_http_timeout_s\":%d,\"ai_max_queue\":%d,"
@@ -604,7 +658,7 @@ static void serve_config_get(int cfd)
         c->ai_enable ? "true" : "false",
         c->ai_fps, c->ai_frame_width, c->ai_jpeg_quality,
         c->ai_http_timeout_s, c->ai_max_queue, c->anthropic_base_url);
-    /* token 只显示前 8 字符，其余掩码 */
+    /* token 只回显前 8 个字符, 后面接 ****; 不超过 8 个字符时只回显 **** */
     if (c->anthropic_auth_token[0]) {
         char masked[64];
         int tl = (int)strlen(c->anthropic_auth_token);
@@ -623,7 +677,6 @@ static void serve_config_get(int cfd)
         "\"anthropic_model\":\"%s\",\"ai_prompt\":\"%s\",",
         c->anthropic_model, c->ai_prompt);
 
-    /* 报警 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"alarm_gpio_led\":%d,\"alarm_gpio_buzzer\":%d,"
         "\"alarm_trigger_types\":\"%s\",\"alarm_min_confidence\":%.2f,"
@@ -631,12 +684,10 @@ static void serve_config_get(int cfd)
         c->alarm_gpio_led, c->alarm_gpio_buzzer,
         c->alarm_trigger_types, c->alarm_min_confidence, c->alarm_active_s);
 
-    /* Web 服务 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"web_bind\":\"%s\",\"web_port\":%d,\"web_mjpeg_fps\":%d,\"web_root\":\"%s\",",
         c->web_bind, c->web_port, c->web_mjpeg_fps, c->web_root);
 
-    /* MQTT（pass 掩码） */
     off += snprintf(json + off, sizeof(json) - off,
         "\"mqtt_enable\":%s,\"mqtt_host\":\"%s\",\"mqtt_port\":%d,"
         "\"mqtt_client_id\":\"%s\",\"mqtt_topic\":\"%s\","
@@ -645,7 +696,6 @@ static void serve_config_get(int cfd)
         c->mqtt_host, c->mqtt_port, c->mqtt_client_id, c->mqtt_topic,
         c->mqtt_user, c->mqtt_pass[0] ? "****" : "");
 
-    /* 日志 */
     off += snprintf(json + off, sizeof(json) - off,
         "\"log_level\":\"%s\",\"log_file\":\"%s\"",
         c->log_level, c->log_file);
@@ -654,8 +704,9 @@ static void serve_config_get(int cfd)
     send_json(cfd, 200, json, off);
 }
 
-/* ─── 简易 JSON 字符串取值（无第三方库） ─── */
-/* 从简单 JSON 对象中提取指定字符串字段。 */
+/* 在 JSON 文本里找 "key" 后面的字符串值, 解掉转义后拷进 out (超长截断);
+ * 找到返回 0, 找不到或后面不是字符串返回 -1. 只是在文本里找子串, 不做完整的 JSON 解析.
+ * 只有 serve_config_post 调用 */
 static int json_get_str(const char *json, const char *key, char *out, int outcap)
 {
     char pat[128];
@@ -687,7 +738,8 @@ static int json_get_str(const char *json, const char *key, char *out, int outcap
     return 0;
 }
 
-/* 从简单 JSON 对象中提取指定整数字段。 */
+/* 在 JSON 文本里找 "key" 后面的整数, 用 atoi 解析; 找到返回 0, 找不到返回 -1.
+ * 只有 serve_config_post 调用 */
 static int json_get_int(const char *json, const char *key, int *out)
 {
     char pat[128];
@@ -700,7 +752,8 @@ static int json_get_int(const char *json, const char *key, int *out)
     return 0;
 }
 
-/* 从简单 JSON 对象中提取指定浮点字段。 */
+/* 在 JSON 文本里找 "key" 后面的浮点数, 用 atof 解析; 找到返回 0, 找不到返回 -1.
+ * 只有 serve_config_post 调用 */
 static int json_get_float(const char *json, const char *key, float *out)
 {
     char pat[128];
@@ -713,7 +766,8 @@ static int json_get_float(const char *json, const char *key, float *out)
     return 0;
 }
 
-/* 从简单 JSON 对象中提取指定布尔字段。 */
+/* 在 JSON 文本里找 "key" 后面的布尔值: 是 true 就置 1, 其他一律置 0; 找到返回 0, 找不到返回 -1.
+ * 只有 serve_config_post 调用 */
 static int json_get_bool(const char *json, const char *key, int *out)
 {
     char pat[128];
@@ -727,11 +781,8 @@ static int json_get_bool(const char *json, const char *key, int *out)
     return 0;
 }
 
-/* ─── /api/config POST：字段校验 ─── */
-/* 解析全部完成后、conf_save 之前统一校验。失败时栈上副本 new_cfg 直接废弃：
- * 不落盘、不热更、g_cfg 不转正——天然不会出现部分字段生效。
- * 只判不改：吃 const 指针。字符串字段的违规信息不回显原值：
- * 一是防原值里的引号破坏 JSON 响应体，二是凭据不能把秘密写进响应/日志。 */
+/* 整数范围检查: v 不在 lo 到 hi 之间时把原因写进 err 并返回 -1, 否则返回 0.
+ * 只有 validate_conf 调用 */
 static int conf_check_range(int v, int lo, int hi, const char *name,
                             char *err, size_t errsz)
 {
@@ -742,6 +793,7 @@ static int conf_check_range(int v, int lo, int hi, const char *name,
     return 0;
 }
 
+/* 浮点数的范围检查, 规则同 conf_check_range */
 static int conf_check_frange(float v, float lo, float hi, const char *name,
                              char *err, size_t errsz)
 {
@@ -752,11 +804,17 @@ static int conf_check_frange(float v, float lo, float hi, const char *name,
     return 0;
 }
 
+/*
+ * 职责: 检查一份配置里的关键字段是否合法
+ * 调用: serve_config_post, 在全部字段解析完之后、conf_save 之前; 只检查, 不修改
+ * 数据: c 只读. 遇到第一处不合法就把原因写进 err 并返回 -1, 全部合法返回 0.
+ *       原因里不回显字段的原值: 一是原值里的双引号会破坏 JSON 响应, 二是凭据不能进响应和日志
+ */
 static int validate_conf(const gateway_conf_t *c, char *err, size_t errsz)
 {
-    /* 端口 1-65535。<1024 特权端口不硬拦：嵌入式部署常以 root 运行，
-     * 硬拦会拒绝合法配置；真正拦的是 0 与 >65535（bind 参数非法，
-     * 且重启前毫无症状——改动落盘后下次启动 web/rtsp 直接起不来）。 */
+    /* 端口限 1 到 65535. 小于 1024 的特权端口不拦: 嵌入式部署常用最高权限运行, 拦了会拒绝合法配置;
+     * 拦的是 0 和大于 65535 (bind 的参数非法): 这种值存盘后当时没有症状,
+     * 下次启动 web 和 rtsp 直接起不来 */
     if (conf_check_range(c->web_port, 1, 65535, "web_port", err, errsz))
         return -1;
     if (conf_check_range(c->rtsp_server_port, 1, 65535, "rtsp_server_port", err, errsz))
@@ -764,52 +822,51 @@ static int validate_conf(const gateway_conf_t *c, char *err, size_t errsz)
     if (conf_check_range(c->mqtt_port, 1, 65535, "mqtt_port", err, errsz))
         return -1;
 
-    /* 帧率 <=0 不会崩：frame_grabber.c:138 的 (target_fps > 0) 守卫会整体
-     * 关闭节流，每帧全解码+缩放+编码（白烧清单满功率）。上限取上游源
-     * 帧率量级，超出无收益；ai 侧每张图还是一次计费云调用。 */
+    /* 帧率限 1 到 30. 帧率为 0 时 emit_jpeg_from_frame 里的节流整个不起作用,
+     * 每一帧都解码、缩放、编 JPEG, CPU 被占满. 上限取源流帧率的量级, 再高没有收益;
+     * 云 AI 这边每张图都是一次计费调用 */
     if (conf_check_range(c->web_mjpeg_fps, 1, 30, "web_mjpeg_fps", err, errsz))
         return -1;
     if (conf_check_range(c->ai_fps, 1, 30, "ai_fps", err, errsz))
         return -1;
 
-    /* recorder.c:226 切段比较无守卫：<=0 时每个关键帧都开新段（文件爆炸）。
-     * 下限 10s 防过度切段（小文件管理开销 + SD 卡磨损），上限 86400 防单文件过大。 */
+    /* 单段时长限 10 到 86400 秒. recorder_write_packet 比较段时长时没有守卫: 不大于 0 时
+     * 每个关键帧都会开一个新段 (文件数量爆炸). 下限 10 秒防止切得太碎 (小文件多, 存储卡磨损),
+     * 上限一天防止单个文件过大 */
     if (conf_check_range(c->segment_seconds, 10, 86400, "segment_seconds", err, errsz))
         return -1;
 
-    /* JPEG 质量：FFmpeg qscale 契约范围，越界行为未定义。 */
+    /* JPEG 质量限 1 到 100 (FFmpeg 的 qscale 范围), 越界时的行为没有定义 */
     if (conf_check_range(c->ai_jpeg_quality, 1, 100, "ai_jpeg_quality", err, errsz))
         return -1;
 
-    /* 置信度是概率：>1 永不触发（报警静默失效），<0 恒触发（刷库刷铃）。 */
+    /* 置信度是概率: 大于 1 永远不触发 (报警悄悄失效), 小于 0 永远触发 */
     if (conf_check_frange(c->alarm_min_confidence, 0.0f, 1.0f,
                           "alarm_min_confidence", err, errsz))
         return -1;
 
-    /* GPIO：-1 = 禁用该路（合法语义），其余须落在常见 sysfs 编号范围内；
-     * 越界值在响铃时 export/write 失败，报警链静默断掉。 */
+    /* GPIO 编号限 -1 到 1023: 负数表示不启用这一路 (合法), 其余要在 sysfs 常见的编号范围内;
+     * 越界的值到响铃时导出和写入会失败, 报警悄悄断掉 */
     if (conf_check_range(c->alarm_gpio_led, -1, 1023, "alarm_gpio_led", err, errsz))
         return -1;
     if (conf_check_range(c->alarm_gpio_buzzer, -1, 1023, "alarm_gpio_buzzer", err, errsz))
         return -1;
 
-    /* 传输枚举：长度合法但值不在集合内时，FFmpeg av_dict 静默忽略走默认，
-     * 行为与用户意图不符且无任何报错。 */
+    /* 传输方式只接受 tcp 和 udp: 拉流时它原样交给 FFmpeg 的 rtsp_transport 选项 */
     if (strcmp(c->rtsp_transport, "tcp") && strcmp(c->rtsp_transport, "udp")) {
         snprintf(err, errsz, "rtsp_transport: expect tcp or udp");
         return -1;
     }
 
-    /* 拉流地址：空串/非 rtsp:// 前缀会让 avformat 打不开源，进入重连风暴。 */
+    /* 拉流地址必须以 rtsp:// 开头: 空串或别的前缀会让 FFmpeg 打不开源, 拉流线程不停重连 */
     if (strncmp(c->rtsp_url, "rtsp://", 7) != 0) {
         snprintf(err, errsz, "rtsp_url: expect non-empty rtsp:// URL");
         return -1;
     }
 
-    /* 凭据：GET 回显是掩码形态（web.c:614 "%.8s****"，短值则纯 "****"），
-     * 前端原样回传时必须拒绝——否则真值被掩码覆盖，且下次回显对污染值
-     * 再掩码得到自身（不动点自锁）。真实凭据含四连星概率可忽略，
-     * 误拒代价（换 token）远小于漏放代价。 */
+    /* 凭据里出现 **** 就拒绝. 原因: GET /api/config 回显的是掩码 (serve_config_get 只回显
+     * 前 8 个字符再加 ****, 短值就是纯 ****), 前端原样回传时如果不拒绝, 真值就被掩码覆盖.
+     * 真实凭据里正好带四个星号的情况极少, 误拒的代价 (换一个 token) 远小于漏放 */
     if (strstr(c->anthropic_auth_token, "****") || strstr(c->mqtt_pass, "****")) {
         snprintf(err, errsz, "credentials: masked placeholder not accepted");
         return -1;
@@ -818,8 +875,13 @@ static int validate_conf(const gateway_conf_t *c, char *err, size_t errsz)
     return 0;
 }
 
-/* ─── /api/config POST：更新配置 ─── */
-/* 解析新配置，保存到文件并触发允许的热更新。 */
+/*
+ * 职责: 用 JSON 请求体更新配置: 解析, 校验, 写回配置文件, 下发热更新的字段, 最后替换本模块的副本
+ * 调用: handle_client_inner, POST /api/config (连接线程上)
+ * 数据: 以 g_cfg 为底, 请求体里出现的字段才覆盖; body 归 handle_client_inner 所有, 这里只读.
+ *       成功回 {"ok":true}; 请求体为空或不合法回 400, 写文件失败回 500, 这两种情况什么都不改
+ * 退出: 不循环; conf_apply_hot 会阻塞到各模块更新完 (启用状态翻转时要等云 AI 线程返回)
+ */
 static void serve_config_post(int cfd, const char *body, int body_len)
 {
     if (!body || body_len <= 0) {
@@ -828,14 +890,15 @@ static void serve_config_post(int cfd, const char *body, int body_len)
         return;
     }
 
-    /* 复制请求体并补 NUL 结尾 */
+    /* 请求体不以 NUL 结尾, 而下面的 json_get_* 要 C 字符串, 所以拷一份再补上.
+     * 已知缺陷: malloc 的返回值不检查 */
     char *js = malloc(body_len + 1);
     memcpy(js, body, body_len);
     js[body_len] = 0;
 
-    gateway_conf_t new_cfg = g_cfg; /* 以当前配置为底 */
+    gateway_conf_t new_cfg = g_cfg; /* 没出现在请求体里的字段保持原值 */
 
-    /* 逐字段解析：JSON 中出现的才覆盖 */
+    /* 1. 逐字段解析: 请求体里出现的字段才覆盖 */
     char buf[1024];
     int iv; float fv;
 
@@ -862,7 +925,7 @@ static void serve_config_post(int cfd, const char *body, int body_len)
     if (json_get_str(js, "anthropic_base_url", buf, sizeof(buf)) == 0)
         strncpy(new_cfg.anthropic_base_url, buf, sizeof(new_cfg.anthropic_base_url) - 1);
     if (json_get_str(js, "anthropic_auth_token", buf, sizeof(buf)) == 0) {
-        /* 掩码占位符 "****" 不回写，避免覆盖真实 token */
+        /* 只回传掩码 **** 时不写回, 保留原来的 token */
         if (strcmp(buf, "****"))
             strncpy(new_cfg.anthropic_auth_token, buf, sizeof(new_cfg.anthropic_auth_token) - 1);
     }
@@ -892,6 +955,7 @@ static void serve_config_post(int cfd, const char *body, int body_len)
         strncpy(new_cfg.mqtt_topic, buf, sizeof(new_cfg.mqtt_topic) - 1);
     if (json_get_str(js, "mqtt_user", buf, sizeof(buf)) == 0)
         strncpy(new_cfg.mqtt_user, buf, sizeof(new_cfg.mqtt_user) - 1);
+        /* 同上: 只回传掩码 **** 时保留原来的 mqtt_pass */
     if (json_get_str(js, "mqtt_pass", buf, sizeof(buf)) == 0) {
         if (strcmp(buf, "****"))
             strncpy(new_cfg.mqtt_pass, buf, sizeof(new_cfg.mqtt_pass) - 1);
@@ -903,8 +967,8 @@ static void serve_config_post(int cfd, const char *body, int body_len)
 
     free(js);
 
-    /* 全部解析完成后、落盘前统一校验：失败直接 400，new_cfg 废弃，
-     * 不落盘、不热更、g_cfg 不转正——不产生部分应用。 */
+    /* 2. 校验: 全部解析完之后、写文件之前统一做. 不合法就回 400, 这份新配置整个作废,
+     * 不会出现一部分字段生效的情况 */
     char verr[128];
     if (validate_conf(&new_cfg, verr, sizeof(verr)) != 0) {
         char ebody[192];
@@ -914,25 +978,26 @@ static void serve_config_post(int cfd, const char *body, int body_len)
         return;
     }
 
-    /* 写回配置文件 */
+    /* 3. 写回配置文件: 失败回 500. 到这一步为止各模块都还没改 */
     if (conf_save(&new_cfg) != 0) {
         const char *e = "{\"ok\":false,\"error\":\"save failed\"}";
         send_json(cfd, 500, e, (int)strlen(e));
         return;
     }
 
-    /* 把可热更新的参数推送给运行中的模块 */
+    /* 4. 把标 "热" 的字段下发给各模块 */
     conf_apply_hot(&new_cfg);
 
-    /* 更新本地副本（web_bind/web_port 改动须重启才生效） */
+    /* 5. 最后才替换本模块的副本. 监听线程只在启动时读 web_bind 和 web_port,
+     * 这两项改了要重启才生效 */
     g_cfg = new_cfg;
 
     const char *ok = "{\"ok\":true}";
     send_json(cfd, 200, ok, (int)strlen(ok));
 }
 
-/* ─── 请求头字段提取 ─── */
-/* 从 HTTP 请求头中提取指定字段值。 */
+/* 在请求头里找名为 name 的字段 (名字不分大小写), 把值拷进 out (超长截断); 找到返回 1, 找不到返回 0.
+ * 只有 handle_client_inner 用, 取 Content-Length 和 Range 两个头 */
 static int req_hdr_get(const char *req, const char *name, char *out, int outcap)
 {
     char pat[64];
@@ -960,30 +1025,37 @@ static int req_hdr_get(const char *req, const char *name, char *out, int outcap)
     return 0;
 }
 
-/* 读取一个 HTTP 请求，并按方法和路径分发到处理函数。 */
+/*
+ * 职责: 读一个 HTTP 请求, 按方法和路径分发给对应的处理函数
+ * 调用: client_thread, 每个连接一次
+ * 数据: 请求头只 recv 一次, 最多 4095 字节, 更长的请求读不全;
+ *       请求体按 Content-Length 继续 recv 补齐, 放在 malloc 的缓冲里, 函数返回前释放.
+ *       各处理函数直接往 cfd 上写响应
+ * 退出: 不循环; 第一遍 recv 没收到数据就直接返回, 不发任何响应
+ */
 static void handle_client_inner(int cfd)
 {
     char req[4096] = {0};
     ssize_t n = recv(cfd, req, sizeof(req) - 1, 0);
     if (n <= 0) return;
 
-    /* 解析请求行 */
+    /* 1. 从请求行取方法和路径 (路径做 URL 解码), 再拆出查询串.
+     * 已知缺陷: method 没有初值, 请求行里连第一个词都取不到时, 后面是在拿没初始化的内存做比较 */
     char method[16], path[1024];
     path[0] = 0;
     sscanf(req, "%15s %1023s", method, path);
     url_decode(path);
 
-    /* 拆出查询串 */
     char *query = strchr(path, '?');
     if (query) { *query = 0; query++; }
 
-    /* 取 POST 的 Content-Length */
+    /* 2. 取请求体: 先从请求头里拿 Content-Length, 再看请求体有没有跟着请求头一起到 */
     char cl_str[32] = {0};
     int content_length = 0;
     if (req_hdr_get(req, "Content-Length", cl_str, sizeof(cl_str))) {
         content_length = atoi(cl_str);
     }
-    /* 取请求体（可能已随头部在同一批 recv 数据中，也可能要再读） */
+    /* 请求体的开头这时在 req 里, 不够的部分下面继续 recv 补齐 */
     const char *body_start = strstr(req, "\r\n\r\n");
     char *post_body = NULL;
     int post_len = 0;
@@ -991,6 +1063,7 @@ static void handle_client_inner(int cfd)
         body_start += 4;
         int already = (int)((req + n) - body_start);
         if (content_length > 0) {
+            /* 已知缺陷: malloc 的返回值不检查 */
             post_body = malloc(content_length + 1);
             /* 先拷贝已随头部到达的部分 */
             int copy = already;
@@ -1010,7 +1083,7 @@ static void handle_client_inner(int cfd)
         }
     }
 
-    /* 路由分发 */
+    /* 3. 路由: GET 按路径分发, 没匹配上的当静态文件; POST 只认 /api/config; 别的方法回 405 */
     if (!strcmp(method, "GET")) {
         char range[128] = {0};
         req_hdr_get(req, "Range", range, sizeof(range));
@@ -1034,7 +1107,7 @@ static void handle_client_inner(int cfd)
         } else if (!strncmp(path, "/snap/", 6)) {
             serve_snapshot(cfd, path + 6);
         } else {
-            /* 兜底：按 web_root 静态文件处理 */
+            /* 兜底: 当成 web_root 下的静态文件 */
             serve_static(cfd, path);
         }
     } else if (!strcmp(method, "POST")) {
@@ -1052,8 +1125,8 @@ static void handle_client_inner(int cfd)
     free(post_body);
 }
 
-/* ─── 每客户端一线程 ─── */
-/* 在独立线程中处理一个客户端，完成后关闭连接。 */
+/* 一个连接的线程入口: 处理完这个连接就把它关掉.
+ * web_thread 创建它之后马上用 pthread_detach 分离 */
 static void *client_thread(void *arg)
 {
     int cfd = (int)(intptr_t)arg;
@@ -1062,13 +1135,20 @@ static void *client_thread(void *arg)
     return NULL;
 }
 
-/* 建立 HTTP 监听 socket，并为每个连接创建客户端线程。 */
+/*
+ * 职责: 监听线程主循环: 建监听 socket, 每接到一个连接就起一个 client_thread 去处理
+ * 调用: web_start 用 pthread_create 启动, 全程只有这一个线程
+ * 退出: g_running 被 web_stop 清零, 监听 socket 被关闭后 accept 出错返回, 循环结束.
+ *       已知缺陷: bind 或 listen 失败时直接返回, 只记日志; web_start 那边看到的仍是成功
+ */
 static void *web_thread(void *arg)
 {
     (void)arg;
     struct sockaddr_in addr;
     addr.sin_family = AF_INET;
     addr.sin_port = htons(g_port);
+    /* 已知缺陷: inet_pton 的返回值不检查: web_bind 不是合法的 IPv4 地址时,
+     * sin_addr 是没初始化的值 */
     inet_pton(AF_INET, g_bind, &addr.sin_addr);
 
     g_listen_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -1101,7 +1181,12 @@ static void *web_thread(void *arg)
     return NULL;
 }
 
-/* 缓存 Web 配置并启动 HTTP 监听线程。 */
+/*
+ * 职责: 保存一份配置 (监听地址、端口、录像目录、网页根目录, 以及整份 g_cfg), 启动监听线程
+ * 调用: main.c 的 main, 启动时调用一次; 已在运行时重复调用直接返回 0
+ * 数据: 返回 0 不代表端口已经在监听: bind 在监听线程里做, 失败只记日志 (见 web_thread);
+ *       线程创建失败返回 -1
+ */
 int web_start(const gateway_conf_t *cfg)
 {
     if (g_running) return 0;
@@ -1119,7 +1204,12 @@ int web_start(const gateway_conf_t *cfg)
     return 0;
 }
 
-/* 关闭监听 socket，唤醒并等待 Web 线程退出。 */
+/*
+ * 职责: 关掉监听 socket 并等监听线程退出
+ * 调用: main.c 的 main, 在退出路径上; 没在运行时直接返回
+ * 退出: 只等监听线程. 已经接进来的连接由各自的 client_thread 跑完才断, 这里不等它们;
+ *       其中的 MJPEG 预览会在下一轮循环看到 g_running 为 0 时结束
+ */
 void web_stop(void)
 {
     if (!g_running) return;

@@ -1,9 +1,17 @@
 /*
- * cloud_ai.c — 云端 AI 识别（图像抓拍 → 上行 → 结果回填）
- *
- * 抓取一帧送云端大模型识别，将结果写入事件中枢；
- * 支持 OpenAI 兼容协议（阿里百炼 / DashScope 等），可热启停。
+ * cloud_ai.c —— 输出端: 取 frame_grabber 的最新一张 JPEG 送云端大模型识别, 把识别结果发布成事件
+ * 上游: main.c 的 main (cloud_ai_start、cloud_ai_stop); conf.c 的 conf_apply_hot (cloud_ai_reload);
+ *       web.c 的 serve_status (cloud_ai_get_status)
+ *       数据来自 frame_grabber.c 的 frame_grabber_get_jpeg
+ * 下游: 云端的 OpenAI 兼容端点 (libcurl 发 HTTPS POST); event_bus.c 的 event_bus_publish
+ * 数据: JPEG 是 frame_grabber_get_jpeg 给的拷贝, 用完在这里释放;
+ *       请求体和响应体是 malloc 的中间结果, 用完即释放;
+ *       事件是栈上的 event_t, 交给 event_bus_publish 入库
+ * 生命周期: 线程由 cloud_ai_start 创建、cloud_ai_stop 等它结束;
+ *           cloud_ai_reload 在启用状态翻转时先停再起
+ * 说明: 配置副本 g_cfg 由 g_cfg_mtx 保护, 但云 AI 线程主循环里读 g_cfg 的地方都不持锁
  */
+
 #include "cloud_ai.h"
 #include "log.h"
 #include "frame_grabber.h"
@@ -20,9 +28,11 @@
 #include <time.h>
 #include <unistd.h>
 
+/* Base64 字母表, b64_encode 用 */
 static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/* Base64 编码，返回 malloc 缓冲(无填充也加'='，NUL 结尾)。调用者 free */
+/* 把 src 的 len 个字节编成 Base64 文本 (长度不是 3 的倍数时用 = 补齐),
+ * 返回 malloc 的以 NUL 结尾的字符串; 内存不够返回 NULL. 只有 process_one_frame 调用 */
 static char *b64_encode(const uint8_t *src, int len)
 {
     int out_len = 4 * ((len + 2) / 3) + 1;
@@ -42,13 +52,14 @@ static char *b64_encode(const uint8_t *src, int len)
     return out;
 }
 
-/* ---------- libcurl 响应缓冲 ---------- */
+/* libcurl 的响应缓冲: write_cb 往 data 里追加, size 是已收到的字节数 */
 struct resp_buf {
-    char  *data;
-    size_t size;
+    char  *data;  /* malloc 的缓冲, 末尾带 NUL */
+    size_t size;  /* data 里已有的字节数, 不含结尾的 NUL */
 };
 
-/* 将 curl 收到的响应数据追加到动态缓冲区。 */
+/* libcurl 的写回调 (经 CURLOPT_WRITEFUNCTION 注册): 把收到的一段数据追加到 user 指的缓冲里.
+ * 返回本次收下的字节数; 内存不够时返回 0, 让 curl 报错 */
 static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *user)
 {
     struct resp_buf *r = (struct resp_buf *)user;
@@ -62,22 +73,25 @@ static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *user)
     return n;
 }
 
-/* ---------- 配置缓存 ---------- */
+/* 配置副本和保护它的锁. g_cfg_mtx 只在四个函数里持有: ai_thread 开头、cloud_ai_start、
+ * cloud_ai_get_status、cloud_ai_reload */
 static gateway_conf_t g_cfg;
 static pthread_mutex_t g_cfg_mtx = PTHREAD_MUTEX_INITIALIZER;
-static volatile bool  g_running = false;
-static pthread_t      g_tid;
+static volatile bool  g_running = false;    /* 存活标志; 线程因未启用自行退出时它不会变 */
+static pthread_t      g_tid;                /* 云 AI 线程句柄 */
 
-/* JSON 转义不必要——用 json-c 构造请求体，自动转义 prompt */
-
-/* 构造 OpenAI Chat Completions 请求体(JSON 字符串)，图像走 image_url data URL。
- * 适用于阿里百炼/DashScope 的 OpenAI 兼容端点（多模态视觉大模型）。
- * 返回 malloc，失败 NULL */
+/*
+ * 职责: 按 OpenAI Chat Completions 的格式拼出请求体: 一条 user 消息, 里面一段文本 prompt 加一张图
+ * 调用: 只有 process_one_frame, 每次上云调一次 (云 AI 线程上)
+ * 数据: 请求体由 json-c 的对象拼出来, prompt 里的引号、换行由它转义, 不手工拼 JSON 字符串;
+ *       图片先拼成 data URL (前缀加 b64_img 的 Base64 文本).
+ *       返回 malloc 的 JSON 字符串, 调用者释放; 内存不够返回 NULL
+ */
 static char *build_request_body(const char *prompt, const char *model, const char *b64_img)
 {
     struct json_object *root = json_object_new_object();
     json_object_object_add(root, "model", json_object_new_string(model));
-    json_object_object_add(root, "max_tokens", json_object_new_int(300));
+    json_object_object_add(root, "max_tokens", json_object_new_int(300)); /* 回复的 token 上限 */
 
     struct json_object *content = json_object_new_array();
     struct json_object *txt_blk = json_object_new_object();
@@ -85,7 +99,7 @@ static char *build_request_body(const char *prompt, const char *model, const cha
     json_object_object_add(txt_blk, "text", json_object_new_string(prompt));
     json_object_array_add(content, txt_blk);
 
-    /* 图片以 data URL 形式内嵌：data:image/jpeg;base64,<...> */
+    /* 图片内嵌成 data URL: 前缀加 Base64 文本, 云端不用再回来取图 */
     char *data_url = malloc(strlen(b64_img) + 32);
     if (!data_url) { json_object_put(root); return NULL; }
     sprintf(data_url, "data:image/jpeg;base64,%s", b64_img);
@@ -105,8 +119,8 @@ static char *build_request_body(const char *prompt, const char *model, const cha
     json_object_array_add(messages, msg);
     json_object_object_add(root, "messages", messages);
 
-    /* 部分多模态大模型默认开启思考(reasoning)，会拖慢响应且多耗 token；
-     * 我们只要结构化 JSON，关闭思考以获得干净直接的 content 输出 */
+    /* enable_thinking 是云端提供方的扩展参数, 不属于 OpenAI 的标准字段: 关掉思考过程,
+     * 响应更快、少耗 token */
     json_object_object_add(root, "enable_thinking", json_object_new_boolean(0));
 
     free(data_url);
@@ -116,7 +130,9 @@ static char *build_request_body(const char *prompt, const char *model, const cha
     return out;
 }
 
-/* 从模型文本输出中提取首个 {...} 子串(剥 ```json 围栏)。返回 malloc 或 NULL */
+/* 从模型的文本输出里截出第一个左花括号到与它配对的右花括号之间的内容,
+ * 前后的文字 (例如 Markdown 围栏) 都不要.
+ * 返回 malloc 的子串, 找不到返回 NULL; 只有 process_one_frame 调用 */
 static char *extract_json_object(const char *text)
 {
     if (!text) return NULL;
@@ -139,7 +155,9 @@ static char *extract_json_object(const char *text)
     return NULL;
 }
 
-/* 解析模型返回 JSON → 填充 ev。成功返回 0 */
+/* 把截出来的 JSON 文本解析成 event_t 的四个字段, 缺 event_type 时填 none.
+ * 成功返回 0, 文本不是合法 JSON 时返回 -1; 只有 process_one_frame 调用.
+ * 字段超长被截断时靠 ev 里原有的 0 结尾, 所以调用前要把 ev 清零 (process_one_frame 里有 memset) */
 static int parse_event_json(const char *json_str, event_t *ev)
 {
     struct json_object *root = json_tokener_parse(json_str);
@@ -158,8 +176,8 @@ static int parse_event_json(const char *json_str, event_t *ev)
     return 0;
 }
 
-/* 解析 OpenAI Chat Completions 响应，取 choices[0].message.content。
- * content 可能是字符串，也可能是 content block 数组(兼容部分实现)。返回 malloc 文本或 NULL */
+/* 从 Chat Completions 的响应里取 choices[0].message.content: content 可以是字符串,
+ * 也可以是内容块数组 (这时取第一个 type 为 text 的块). 返回 malloc 的文本, 取不到返回 NULL */
 static char *parse_openai_response(const char *body)
 {
     struct json_object *root = json_tokener_parse(body);
@@ -175,7 +193,7 @@ static char *parse_openai_response(const char *body)
                 if (json_object_is_type(content, json_type_string)) {
                     text_out = strdup(json_object_get_string(content));
                 } else if (json_object_is_type(content, json_type_array)) {
-                    /* 数组形式：取首个 type==text 的 text */
+                    /* 数组形式: 取第一个 type 为 text 的块的 text */
                     int n = json_object_array_length(content);
                     for (int i = 0; i < n; i++) {
                         struct json_object *blk = json_object_array_get_idx(content, i);
@@ -197,13 +215,18 @@ static char *parse_openai_response(const char *body)
     return text_out;
 }
 
-/* 调云端(OpenAI 兼容端点)，成功返回响应体(malloc)，失败 NULL。*http_code 回填 */
+/*
+ * 职责: 把请求体 POST 到云端并收回响应体, 阻塞到请求结束或超时
+ * 调用: 只有 process_one_frame, 每次上云调一次 (云 AI 线程上)
+ * 数据: body 只读; 成功返回 malloc 的响应文本 (调用者释放), 并把 HTTP 状态码写进 *http_code,
+ *       失败返回 NULL. 读 g_cfg 的几个字段时不持 g_cfg_mtx
+ */
 static char *call_cloud(const char *body, long *http_code)
 {
     CURL *curl = curl_easy_init();
     if (!curl) return NULL;
 
-    /* base_url 形如 https://.../compatible-mode/v1，拼 /chat/completions */
+    /* 地址是 anthropic_base_url (形如 https://.../compatible-mode/v1) 再拼上 /chat/completions */
     char url[512];
     snprintf(url, sizeof(url), "%s/chat/completions", g_cfg.anthropic_base_url);
 
@@ -223,7 +246,7 @@ static char *call_cloud(const char *body, long *http_code)
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)g_cfg.ai_http_timeout_s);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-    /* 板子 buildroot 默认无 CA 库，显式指定 CA bundle（由部署脚本推送） */
+    /* 板子的 buildroot 系统默认没有 CA 证书库, 这里显式指定 (部署脚本 deploy.sh 从主机推送) */
     curl_easy_setopt(curl, CURLOPT_CAINFO, "/etc/ssl/certs/ca-certificates.crt");
 
     CURLcode rc = curl_easy_perform(curl);
@@ -233,6 +256,7 @@ static char *call_cloud(const char *body, long *http_code)
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
 
+    /* 传输没有完成 (连接失败、读超时等): 已经收到的部分响应不能用, 释放后返回 NULL */
     if (rc != CURLE_OK) {
         LOG_WRN("cloud_ai curl 失败: %s", curl_easy_strerror(rc));
         free(rbuf.data);
@@ -241,15 +265,22 @@ static char *call_cloud(const char *body, long *http_code)
     return rbuf.data;
 }
 
-/* 将一张 JPEG 送入云端，并把有效识别结果发布为事件。 */
+/*
+ * 职责: 把一张 JPEG 走完整条云 AI 链路: 编码、拼请求体、上云、解析、发布
+ * 调用: 只有 ai_thread, 每轮取到帧后调一次
+ * 数据: jpeg 归调用者所有, 这里只读; 每一步的中间结果在本函数内释放. 没有识别出事件时不发布
+ * 退出: 不循环; 任何一步失败都只放弃这一帧 (记日志后返回), 不影响下一轮
+ */
 static void process_one_frame(uint8_t *jpeg, int sz)
 {
+    /* 1. 编码并拼请求体 */
     char *b64 = b64_encode(jpeg, sz);
     if (!b64) return;
     char *body = build_request_body(g_cfg.ai_prompt, g_cfg.anthropic_model, b64);
     free(b64);
     if (!body) return;
 
+    /* 2. 上云 */
     long http_code = 0;
     char *resp = call_cloud(body, &http_code);
     free(body);
@@ -261,18 +292,21 @@ static void process_one_frame(uint8_t *jpeg, int sz)
         return;
     }
 
+    /* 3. 取出模型的文本输出 */
     char *model_text = parse_openai_response(resp);
     free(resp);
     if (!model_text) { LOG_WRN("cloud_ai 响应无 choices[0].message.content"); return; }
 
+    /* 4. 截出 JSON 并解析成事件 */
     char *json_str = extract_json_object(model_text);
     free(model_text);
     if (!json_str) { LOG_WRN("cloud_ai 模型输出未含 JSON"); return; }
 
     event_t ev;
     memset(&ev, 0, sizeof(ev));
+    /* 5. 发布 */
     if (parse_event_json(json_str, &ev) == 0) {
-        /* 只对真实事件入库（none 不存，避免刷库）；快照用触发帧 */
+        /* 只对真实事件入库: none 不存, 避免刷库; 快照用这一帧 */
         if (strcmp(ev.event_type, "none") != 0) {
             long id = event_bus_publish(&ev, jpeg, sz);
             LOG_INF("cloud_ai 检测事件 id=%ld type=%s conf=%.2f desc=%s", id, ev.event_type, ev.confidence, ev.description);
@@ -285,11 +319,18 @@ static void process_one_frame(uint8_t *jpeg, int sz)
     free(json_str);
 }
 
-/* 周期性取得最新 JPEG，并串行完成云端分析。 */
+/*
+ * 职责: 云 AI 线程主循环: 每隔一段时间取最新一张 JPEG, 交给 process_one_frame
+ * 调用: cloud_ai_start 用 pthread_create 启动; cloud_ai_reload 在启用状态翻转时先停再起,
+ *       任何时刻最多只有一个
+ * 数据: JPEG 是 frame_grabber_get_jpeg 返回的拷贝, 用完在这里 free
+ * 退出: g_running 被 cloud_ai_stop 置 false 才返回; 取不到帧、识别失败都只跳过这一轮.
+ *       另一种提前返回: 启动时发现没启用, 线程直接返回, 但 g_running 仍是 true
+ */
 static void *ai_thread(void *arg)
 {
     (void)arg;
-    /* 启用条件：ai_enable 且 token 非空。否则纯本地模式，不调云 */
+    /* 1. 检查启用条件: ai_enable 非 0 且 token 非空. 不满足就是纯本地模式, 不调云, 线程直接返回 */
     pthread_mutex_lock(&g_cfg_mtx);
     int ok = g_cfg.ai_enable && (g_cfg.anthropic_auth_token[0] != 0);
     pthread_mutex_unlock(&g_cfg_mtx);
@@ -299,7 +340,10 @@ static void *ai_thread(void *arg)
     }
     LOG_INF("cloud_ai 线程启动: %s model=%s fps=%d", g_cfg.anthropic_base_url, g_cfg.anthropic_model, g_cfg.ai_fps);
 
+    /* 2. 算轮询间隔: 1 秒 / ai_fps, ai_fps 不大于 0 时取 1 秒.
+     *    已知缺陷: 只在这里算一次, 之后 ai_fps 被热更新也不会重算 */
     int interval_us = (g_cfg.ai_fps > 0) ? (1000000 / g_cfg.ai_fps) : 1000000;
+    /* 3. 主循环: 取最新一帧, 识别, 再等一个间隔 */
     while (g_running) {
         uint8_t *jpeg = NULL;
         int sz = frame_grabber_get_jpeg(&jpeg);
@@ -310,19 +354,25 @@ static void *ai_thread(void *arg)
         }
         process_one_frame(jpeg, sz);
         free(jpeg);
-        /* 调用可能耗时数秒，这里只做上限节流 */
+        /* 识别本身可能耗时数秒; 这里的等待只是保证两轮之间至少隔一个间隔 */
         if (g_running) usleep(interval_us);
     }
     return NULL;
 }
 
-/* 保存云 AI 配置并启动处理线程。 */
+/*
+ * 职责: 保存一份配置, 初始化 libcurl, 启动云 AI 线程
+ * 调用: main.c 的 main (启动时); cloud_ai_reload (启用状态翻到启用时). 已在运行时重复调用直接返回 0
+ * 数据: cfg 整份拷进 g_cfg (持 g_cfg_mtx); 成功返回 0, 线程创建失败返回 -1
+ * 退出: 不阻塞; 线程创建失败时 g_running 被清回 false, 但已经做过的 libcurl 全局初始化没有清理
+ */
 int cloud_ai_start(const gateway_conf_t *cfg)
 {
     if (g_running) return 0;
     pthread_mutex_lock(&g_cfg_mtx);
     g_cfg = *cfg;
     pthread_mutex_unlock(&g_cfg_mtx);
+    /* libcurl 的全局初始化, 和 cloud_ai_stop 里的清理配对 */
     curl_global_init(CURL_GLOBAL_DEFAULT);
     g_running = true;
     if (pthread_create(&g_tid, NULL, ai_thread, NULL) != 0) {
@@ -333,7 +383,8 @@ int cloud_ai_start(const gateway_conf_t *cfg)
     return 0;
 }
 
-/* 返回云 AI 的配置启用状态和运行标志。 */
+/* 把状态快照填进 *st; 返回 0, st 为 NULL 时返回 -1.
+ * 由 web.c 的 serve_status 在 web 的连接线程上调用 */
 int cloud_ai_get_status(cloud_ai_status_t *st)
 {
     if (!st) return -1;
@@ -341,17 +392,25 @@ int cloud_ai_get_status(cloud_ai_status_t *st)
     int enabled_cfg = g_cfg.ai_enable && (g_cfg.anthropic_auth_token[0] != 0);
     pthread_mutex_unlock(&g_cfg_mtx);
     st->running = g_running;
-    /* enabled = 配置允许上云 且 线程在跑 */
+    /* enabled 要同时满足: 配置允许上云, 且线程没有被停掉 */
     st->enabled = enabled_cfg && st->running;
     return 0;
 }
 
-/* 热更新云 AI 配置，并在启用状态变化时启停线程。 */
+/*
+ * 职责: 把可以热更新的字段抄进 g_cfg; 启用状态变了就停掉或重新启动线程
+ * 调用: conf.c 的 conf_apply_hot, 运行在 web 的连接线程上, 每次保存配置调一次
+ * 数据: 只更新 ai_enable、ai_fps、ai_http_timeout_s、ai_prompt、anthropic_model、
+ *       anthropic_base_url, token 保持原值.
+ *       运行中的线程每轮都会重读这些字段 (读时不持锁), 所以能生效;
+ *       ai_fps 除外: 间隔只在 ai_thread 启动时算一次
+ * 退出: 启用状态翻转时会调 cloud_ai_stop 和 cloud_ai_start, 本函数会阻塞到旧线程返回
+ */
 void cloud_ai_reload(const gateway_conf_t *cfg)
 {
     pthread_mutex_lock(&g_cfg_mtx);
     int was_enabled = g_cfg.ai_enable && (g_cfg.anthropic_auth_token[0] != 0);
-    /* 仅热更新可热生效字段，保留不可热改的（如 token 用原值） */
+    /* token 不在这里更新, 沿用原来的值 */
     g_cfg.ai_enable = cfg->ai_enable;
     g_cfg.ai_fps = cfg->ai_fps;
     g_cfg.ai_http_timeout_s = cfg->ai_http_timeout_s;
@@ -364,9 +423,9 @@ void cloud_ai_reload(const gateway_conf_t *cfg)
     int now_enabled = g_cfg.ai_enable && (g_cfg.anthropic_auth_token[0] != 0);
     pthread_mutex_unlock(&g_cfg_mtx);
 
-    /* 开关状态翻转 → 热启停线程。
-     * 注意：cloud_ai_stop 会 join 线程并 curl_global_cleanup；重新 start 会重新 init。
-     * reload 在 web 线程上下文调用，join 上云线程是安全的（上云线程无锁依赖 web 线程）。 */
+    /* 启用状态翻转时热启停线程. cloud_ai_stop 会等云 AI 线程返回并做 libcurl 的全局清理,
+     * cloud_ai_start 再重新初始化. 本函数在 web 的连接线程上执行, 不持任何锁 (web.c 里没有锁),
+     * 等云 AI 线程返回不会和它互相等 */
     if (!was_enabled && now_enabled) {
         LOG_INF("cloud_ai 开关已开启，启动线程");
         cloud_ai_stop();
@@ -379,7 +438,12 @@ void cloud_ai_reload(const gateway_conf_t *cfg)
     }
 }
 
-/* 停止云 AI 线程并清理 curl 全局环境。 */
+/*
+ * 职责: 通知云 AI 线程退出, 等它返回, 再做 libcurl 的全局清理
+ * 调用: main.c 的 main (退出路径上); cloud_ai_reload (启用状态翻转时, 在 web 的连接线程上).
+ *       没在运行时直接返回
+ * 退出: 会阻塞到线程返回; 线程正在调云端时, 要等这次调用结束或超时 (ai_http_timeout_s 秒)
+ */
 void cloud_ai_stop(void)
 {
     if (!g_running) return;

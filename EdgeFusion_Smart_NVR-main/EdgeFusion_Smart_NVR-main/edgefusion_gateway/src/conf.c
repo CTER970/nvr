@@ -1,12 +1,18 @@
 /*
- * conf.c — 配置加载与热重载
- *
- * 解析 gateway.conf（key=value），向各模块下发配置；
- * 支持保存配置，并由 Web 配置接口向运行模块下发可热更新字段。
+ * conf.c —— 配置层: 把 gateway.conf 读成 gateway_conf_t, 保存回去, 把标 "热" 的字段下发给各模块
+ * 上游: main.c 的 main (conf_load、conf_apply_log、conf_dump);
+ *       web.c 的 serve_config_post (conf_save、conf_apply_hot); 配置文件 gateway.conf
+ * 下游: log.c 的 log_set_level、log_set_file; alarm.c 的 alarm_reload;
+ *       cloud_ai.c 的 cloud_ai_reload; frame_grabber.c 的 frame_grabber_set_target_fps;
+ *       stream_receiver.c 的 stream_receiver_set_segment_seconds
+ * 数据: 配置文件是 key=value 文本, # 后面是注释; gateway_conf_t 归调用者所有, 这里只填或只读
+ * 生命周期: 没有线程和锁; g_conf_path 在 conf_load 里写一次, 之后 conf_save 只读
+ * 说明: 模块各自保存配置的副本, 热更新靠 conf_apply_hot 逐个下发; main.c 的那份主本启动后不再变
  */
+
 #include "conf.h"
 #include "log.h"
-/* 热重载目标模块（仅声明，避免循环包含） */
+/* conf_apply_hot 要调用的四个模块 */
 #include "alarm.h"
 #include "cloud_ai.h"
 #include "frame_grabber.h"
@@ -18,7 +24,7 @@
 #include <string.h>
 #include <unistd.h>
 
-/* 去除行首尾空白；返回处理后字符串指针（原地） */
+/* 去掉字符串首尾的空白字符, 原地修改, 返回新的起点; 只有本文件的 conf_load 和 conf_save 调用 */
 static char *trim(char *s)
 {
     while (*s && isspace((unsigned char)*s)) s++;
@@ -28,7 +34,8 @@ static char *trim(char *s)
     return s;
 }
 
-/* 从首个 # 截断行内注释；当前简单实现不识别引号边界。 */
+/* 从第一个 # 起截断, 当成行内注释; 不识别引号, 值里带 # 时 # 后面的部分在加载时就丢了.
+ * conf_save 也用它找 key */
 static void strip_comment(char *s)
 {
     for (; *s; s++) {
@@ -36,7 +43,7 @@ static void strip_comment(char *s)
     }
 }
 
-/* 把字符串值写入目标字段（带长度保护） */
+/* 把 val 拷进长度为 n 的字段, 超长就截断, 保证以 NUL 结尾; val 为 NULL 时置成空串 */
 static void set_str(char *dst, size_t n, const char *val)
 {
     if (!val) { if (n) dst[0] = 0; return; }
@@ -46,17 +53,22 @@ static void set_str(char *dst, size_t n, const char *val)
     dst[l] = 0;
 }
 
-/* 上次 conf_load 的配置文件路径，供 conf_save 写回 */
+/* 最近一次 conf_load 成功打开的配置文件路径, conf_save 写回它; 没加载成功过时是空串 */
 static char g_conf_path[256] = {0};
-/* 返回最近一次加载的配置文件路径。 */
+/* 当前没有被调用 */
 const char *conf_get_path(void) { return g_conf_path; }
 
-/* 读取配置文件，在默认值基础上覆盖已提供的字段。 */
+/*
+ * 职责: 把配置文件读进 cfg: 先清零、填默认值, 再逐行用文件里的值覆盖
+ * 调用: main.c 的 main, 启动时调用一次
+ * 数据: cfg 整份重写. 成功返回 0; 文件打不开返回 -1, 这时 cfg 里只有默认值, 路径也不记录.
+ *       数值项用 atoi、strtol、strtof 解析, 解析不出的值按 0 处理
+ */
 int conf_load(gateway_conf_t *cfg, const char *path)
 {
     memset(cfg, 0, sizeof(*cfg));
 
-    /* 默认值 */
+    /* 1. 清零后填默认值; 没给默认值的字段保持 0 或空串 */
     cfg->rtsp_reconnect_s = 3;
     cfg->rtsp_timeout_us  = 5000000;
     strcpy(cfg->rtsp_transport, "tcp");
@@ -66,7 +78,7 @@ int conf_load(gateway_conf_t *cfg, const char *path)
     cfg->storage_min_free_mb = 500;
     strcpy(cfg->segment_prefix, "rec");
     cfg->ai_fps = 1;
-    cfg->ai_enable = 1;   /* 默认启用云端 AI（仍需 token 非空才真正上云） */
+    cfg->ai_enable = 1;   /* 默认就开着; token 为空时不会真的上云 */
     cfg->ai_frame_width = 640;
     cfg->ai_jpeg_quality = 70;
     cfg->ai_http_timeout_s = 30;
@@ -86,15 +98,18 @@ int conf_load(gateway_conf_t *cfg, const char *path)
     strcpy(cfg->mqtt_topic, "edgefusion/events");
     strcpy(cfg->log_level, "info");
 
+    /* 2. 打开文件: 打不开就返回 -1 */
     FILE *fp = fopen(path, "r");
     if (!fp) {
         LOG_ERR("无法打开配置文件: %s", path);
         return -1;
     }
-    /* 记录路径供 conf_save 写回 */
+    /* 记下路径: 之后 conf_save 写回的就是这个文件 */
     strncpy(g_conf_path, path, sizeof(g_conf_path) - 1);
     g_conf_path[sizeof(g_conf_path) - 1] = 0;
 
+    /* 3. 逐行解析. fgets 每次最多读 1023 字节, 更长的行会被拆成两次读,
+     *    后半行里没有等号, 会被跳过 */
     char line[1024];
     int lineno = 0;
     while (fgets(line, sizeof(line), fp)) {
@@ -147,13 +162,14 @@ int conf_load(gateway_conf_t *cfg, const char *path)
         else if (!strcmp(key, "mqtt_pass"))           set_str(cfg->mqtt_pass, sizeof(cfg->mqtt_pass), val);
         else if (!strcmp(key, "log_level"))           set_str(cfg->log_level, sizeof(cfg->log_level), val);
         else if (!strcmp(key, "log_file"))            set_str(cfg->log_file, sizeof(cfg->log_file), val);
-        /* 未知 key 静默忽略 */
+        /* 不认识的 key: 跳过, 不报错 */
     }
     fclose(fp);
     return 0;
 }
 
-/* 将日志级别字符串转换为内部枚举值。 */
+/* 把 debug、info、warn、error 转成日志级别, 其他值一律按 info;
+ * 由 conf_apply_log 和 conf_apply_hot 调用 */
 static log_level_t parse_log_level(const char *s)
 {
     if (!strcmp(s, "debug")) return LOG_DEBUG;
@@ -163,14 +179,14 @@ static log_level_t parse_log_level(const char *s)
     return LOG_INFO;
 }
 
-/* 供 main 调用：根据 cfg 配置日志系统 */
+/* 按 cfg 里的 log_level 和 log_file 设置日志; 由 main.c 的 main 在启动时调用 */
 void conf_apply_log(const gateway_conf_t *cfg)
 {
     log_set_level(parse_log_level(cfg->log_level));
     log_set_file(cfg->log_file);
 }
 
-/* 将当前配置以脱敏形式输出到日志。 */
+/* 把配置摘要打进日志, token 只打有没有设置; 由 main.c 的 main 在启动时调用 */
 void conf_dump(const gateway_conf_t *cfg)
 {
     LOG_INF("==== 配置摘要 ====");
@@ -190,10 +206,10 @@ void conf_dump(const gateway_conf_t *cfg)
     LOG_INF("日志          : level=%s file=%s", cfg->log_level, cfg->log_file);
 }
 
-/* ---------- conf_save：逐行替换值，保留注释与 key 顺序 ---------- */
 
-/* 把指定 key 的当前值格式化为字符串写到 out。可写的 key 返回 1，否则 0。
- * 注意：敏感字段(anthropic_auth_token/mqtt_pass/mqtt_user)不在此处理(写回=原值,安全,但不在白名单) */
+/* 把 cfg 里 key 对应的值格式化成字符串写进 out; key 是认识的配置项时返回 1, 否则返回 0.
+ * 所有配置项都会写回, 包括明文的 anthropic_auth_token、mqtt_user、mqtt_pass.
+ * 只有 conf_save 调用 */
 static int format_value(const gateway_conf_t *cfg, const char *key, char *out, size_t cap)
 {
     if      (!strcmp(key, "rtsp_url"))            { snprintf(out, cap, "%s", cfg->rtsp_url); return 1; }
@@ -239,7 +255,12 @@ static int format_value(const gateway_conf_t *cfg, const char *key, char *out, s
     return 0;
 }
 
-/* 通过临时文件替换，将当前配置写回原配置文件。 */
+/*
+ * 职责: 把 cfg 写回 conf_load 用过的配置文件: 认识的 key 换成新值, 其他行原样保留
+ * 调用: web.c 的 serve_config_post, 在 web 的连接线程上, 每次保存配置调一次
+ * 数据: cfg 只读. 成功返回 0; 没有记录过路径、原文件打不开、临时文件建不了、rename 失败都返回 -1,
+ *       这时原文件不变. 值原样写出, 不转义: 值里带 # 的部分下次加载时会被当成注释
+ */
 int conf_save(const gateway_conf_t *cfg)
 {
     if (g_conf_path[0] == 0) { LOG_ERR("conf_save: 配置路径未知"); return -1; }
@@ -253,7 +274,8 @@ int conf_save(const gateway_conf_t *cfg)
 
     char line[2048];
     while (fgets(line, sizeof(line), fp)) {
-        /* 提取 key：副本上 strip_comment + 找 = + trim */
+        /* 1. 逐行处理原文件: 在副本上找出这一行的 key,
+         *    是认识的 key 就写新值, 否则原样抄到临时文件 */
         char copy[2048];
         strncpy(copy, line, sizeof(copy) - 1);
         copy[sizeof(copy) - 1] = 0;
@@ -264,25 +286,27 @@ int conf_save(const gateway_conf_t *cfg)
             char *key = trim(copy);
             char valbuf[1024];
             if (key[0] && format_value(cfg, key, valbuf, sizeof(valbuf))) {
-                /* 保留原行尾部注释（首个 # 起的部分） */
+                /* 行尾注释 (第一个 # 起的部分) 跟在新值后面 */
                 char *comment = strchr(line, '#');
                 if (comment) {
                     fprintf(tmp, "%s = %s %s", key, valbuf, comment);
-                    /* 原 line 含换行，comment 含到行尾(含\n)，已含 */
+                    /* comment 一直指到行尾, 换行符也在里面, 所以这里不再加换行 */
                 } else {
                     fprintf(tmp, "%s = %s\n", key, valbuf);
                 }
                 continue;
             }
         }
-        /* 注释/空行/未知 key：原样写出 */
+        /* 注释行、空行、不认识的 key: 原样写出 */
         fputs(line, tmp);
     }
     fclose(fp);
+    /* 2. 把临时文件刷到磁盘 */
     fflush(tmp);
     fsync(fileno(tmp));
     fclose(tmp);
 
+    /* 3. 用 rename 覆盖原文件: 先写完临时文件再整体替换, 不会留下只写了一半的配置文件 */
     if (rename(tmp_path, g_conf_path) != 0) {
         LOG_ERR("conf_save: rename 失败 %s -> %s", tmp_path, g_conf_path);
         unlink(tmp_path);
@@ -292,7 +316,12 @@ int conf_save(const gateway_conf_t *cfg)
     return 0;
 }
 
-/* 把允许热更新的配置项下发给各运行模块。 */
+/*
+ * 职责: 把标 "热" 的配置下发给各模块: 调各模块的更新函数, 由它们各抄各的字段, 之后立即生效
+ * 调用: web.c 的 serve_config_post, 在 web 的连接线程上, 每次保存配置调一次
+ * 数据: cfg 只读, 各模块各抄各的字段. 本函数没有返回值, 也不检查各模块的结果
+ * 退出: 不循环; 会阻塞: cloud_ai_reload 在启用状态翻转时要等云 AI 线程从上云调用里返回
+ */
 void conf_apply_hot(const gateway_conf_t *cfg)
 {
     log_set_level(parse_log_level(cfg->log_level));

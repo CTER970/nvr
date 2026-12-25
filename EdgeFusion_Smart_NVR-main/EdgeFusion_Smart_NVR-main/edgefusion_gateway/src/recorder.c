@@ -1,8 +1,16 @@
 /*
- * recorder.c — 录像管理（fragment MP4 切段 + 容量回收）
- *
- * 按关键帧切段写 fMP4，并按容量限额滚动删除最旧录像。
+ * recorder.c —— 录像主线: 把 H.264 压缩包重封装成按关键帧切段的 fragmented MP4, 容量不足时删最旧段
+ * 上游: stream_receiver.c: recorder_create、recorder_destroy、recorder_write_packet、
+ *       recorder_get_status、recorder_set_segment_seconds;
+ *       写包在拉流线程上, 读状态和改分段时长在 web 的连接线程上
+ * 下游: FFmpeg 的 MP4 muxer, 文件落在录像目录; 录像目录本身还用来扫旧段和查剩余空间
+ * 数据: 输入的 AVPacket 只读, 写文件用的是 av_packet_clone 出来的一份;
+ *       录像器归 stream_receiver.c 所有
+ * 生命周期: 录像器由 stream_receiver.c 创建一次、销毁一次: 首次连上源流后创建,
+ *           拉流线程结束后销毁 (销毁时先关掉当前段), 中间重连沿用同一个
+ * 说明: 不解码不转码, 只改时间戳; 录像目录里的文件还会被 web.c 直接读 (录像列表与回放)
  */
+
 #include "recorder.h"
 #include "log.h"
 
@@ -17,22 +25,28 @@
 #include <time.h>
 #include <unistd.h>
 
+/* 录像器的全部状态. 绝大多数字段只有拉流线程读写, 不靠锁. 跨线程的只有两处:
+ * recorder_get_status (web 的连接线程) 读统计字段,
+ * recorder_set_segment_seconds (web 的连接线程) 改 cfg.segment_seconds.
+ * mtx 一共在三处持有: 上面两个函数, 加上 recorder_write_packet 累加 bytes_written 的时候;
+ * 写这一侧只有最后一处持锁, 所以状态快照不保证是同一时刻的值 */
 struct recorder {
-    recorder_cfg_t cfg;
-    AVCodecParameters *codecpar;   /* 拷贝的源编解码参数 */
-    AVFormatContext *ofmt;         /* 当前输出上下文 */
-    AVStream        *ost;          /* 输出视频流 */
-    char             cur_path[512];/* 当前段文件路径 */
-    int              seg_index;    /* 段序号 */
-    double           seg_start_ts; /* 当前段起始时间戳(秒) */
-    int              header_written;
-    int              waiting_key;  /* 新段是否在等首个关键帧 */
-    long             bytes_written;     /* 当前段已写字节（算码率） */
-    time_t           seg_start_wall;    /* 当前段起始墙钟（算码率/已录时长） */
-    pthread_mutex_t  mtx;               /* 保护 bytes_written 等统计字段 */
+    recorder_cfg_t cfg;              /* 配置副本; segment_seconds 可被热更新 */
+    AVCodecParameters *codecpar;     /* 源流编码参数的副本, 每开一段拷给输出流 */
+    AVFormatContext *ofmt;           /* 当前段的输出上下文, 没有段在写时为 NULL */
+    AVStream        *ost;            /* 当前段的输出视频流 */
+    char             cur_path[512];  /* 当前段的文件路径 */
+    int              seg_index;      /* 已成功打开的段数, 文件名里的序号是它对 100 取余 */
+    double           seg_start_ts;   /* 当前段首个包的时间戳 (秒), 判断段是否到期用 */
+    int              header_written; /* 当前段的文件头是否已写入 */
+    int              waiting_key;    /* 1 表示在等关键帧, 等到之前不开新段 */
+    long             bytes_written;  /* 当前段已写字节数, 算码率用 */
+    time_t           seg_start_wall; /* 当前段打开时的墙钟, 算已录时长和码率用 */
+    pthread_mutex_t  mtx;            /* 持锁点见结构体上方的说明 */
 };
 
-/* 按段序号生成文件名：prefix_YYYYmmdd_HHMMSS_NN.mp4 */
+/* 生成新段的文件路径: 目录/前缀_年月日_时分秒_序号.mp4. 时间取当前本地时间,
+ * 序号取段序号对 100 的余数; 只有 open_segment 调用 */
 static void make_path(recorder_t *r, char *out, size_t n)
 {
     time_t t = time(NULL);
@@ -45,7 +59,8 @@ static void make_path(recorder_t *r, char *out, size_t n)
              r->seg_index % 100);
 }
 
-/* 关闭当前段 */
+/* 结束当前段: 写 trailer、关文件、释放输出上下文, 并回到等关键帧的状态; 没有打开的段时直接返回.
+ * 由 recorder_write_packet 切段时和 recorder_destroy 调用 */
 static void close_segment(recorder_t *r)
 {
     if (!r->ofmt) return;
@@ -53,6 +68,7 @@ static void close_segment(recorder_t *r)
         if (av_write_trailer(r->ofmt) != 0)
             LOG_WRN("av_write_trailer 失败: %s", r->cur_path);
     }
+    /* 文件是 open_segment 用 avio_open 打开的 (MP4 muxer 不带 AVFMT_NOFILE 标志), 这里对称地关掉 */
     if (!(r->ofmt->oformat->flags & AVFMT_NOFILE))
         avio_closep(&r->ofmt->pb);
     avformat_free_context(r->ofmt);
@@ -62,10 +78,15 @@ static void close_segment(recorder_t *r)
     r->waiting_key = 1;
 }
 
-/* 打开新段 */
+/*
+ * 职责: 打开一个新的录像段: 建输出上下文、拷编码参数、打开文件, 并把段内统计清零
+ * 调用: 只有 recorder_write_packet 调用, 每开一段一次
+ * 数据: 成功返回 0, 段序号加一; 失败返回 -1, 已分配的输出上下文和已打开的文件都会释放,
+ *       r 回到没有打开段的状态 (ofmt、ost 为 NULL)
+ */
 static int open_segment(recorder_t *r)
 {
-    /* 确保目录存在 */
+    /* 目录不存在就建一个; 返回值不检查, 后面 avio_open 打不开文件会报错 */
     mkdir(r->cfg.dir, 0755);
 
     make_path(r, r->cur_path, sizeof(r->cur_path));
@@ -82,6 +103,8 @@ static int open_segment(recorder_t *r)
     if (avcodec_parameters_copy(st->codecpar, r->codecpar) < 0) {
         LOG_ERR("复制 codecpar 失败"); goto fail;
     }
+    /* 把源流带来的 codec_tag 清成 0, muxer 会按输出格式的标签表填默认值;
+     * 留着源流的值, 它对 MP4 不合法时 avformat_write_header 会报 Tag ... incompatible 而失败 */
     st->codecpar->codec_tag = 0;
     r->ost = st;
 
@@ -98,6 +121,7 @@ static int open_segment(recorder_t *r)
     r->seg_start_wall = time(NULL);
     LOG_INF("新录像段: %s", r->cur_path);
     return 0;
+    /* 任何一步失败都跳到这里: 关掉已打开的文件、释放输出上下文, 不留打开的段 */
 fail:
     if (octx->pb) avio_closep(&octx->pb);
     avformat_free_context(octx);
@@ -106,17 +130,24 @@ fail:
     return -1;
 }
 
-/* 比较函数用于 scandir 排序（按文件名，最旧的排前） */
+/* 给 scandir 用的排序比较函数: 按文件名字典序升序. 同一个录像器写出的文件名, 时间戳之前的部分相同,
+ * 所以最旧的段排在最前 */
 static int name_cmp(const struct dirent **a, const struct dirent **b)
 {
     return strcmp((*a)->d_name, (*b)->d_name);
 }
 
-/* 检查并清理磁盘：删最旧段直到剩余空间足够 */
+/*
+ * 职责: 录像目录所在文件系统的剩余空间低于 min_free_mb 时, 从最旧的段开始删, 删到够为止
+ * 调用: recorder_create (建录像器时) 和 recorder_write_packet (每次切段后), 都在拉流线程上
+ * 数据: 只删目录下以 .mp4 结尾、不以点开头的文件, 正在写的段不删;
+ *       min_free_mb 小于等于 0、statvfs 失败或 scandir 失败时直接返回, 不删任何东西
+ */
 static void cleanup_disk(recorder_t *r)
 {
     struct statvfs vfs;
     if (statvfs(r->cfg.dir, &vfs) != 0) return;
+    /* 剩余空间 (MB) = 可用块数乘块大小再除以 1MB; 乘积的类型是 unsigned long */
     unsigned long free_mb = (vfs.f_bavail * (unsigned long)vfs.f_frsize) / (1024 * 1024);
     if ((long)free_mb >= r->cfg.min_free_mb) return;
 
@@ -141,7 +172,7 @@ static void cleanup_disk(recorder_t *r)
             deleted++;
             LOG_INF("删除旧录像: %s", name);
         }
-        /* 重新统计 */
+        /* 每删一个就重查一次剩余空间, 循环条件靠它决定要不要继续删 */
         if (statvfs(r->cfg.dir, &vfs) != 0) break;
     }
     for (int i = 0; i < n; i++) free(namelist[i]);
@@ -149,7 +180,12 @@ static void cleanup_disk(recorder_t *r)
     if (deleted) LOG_INF("本次清理删除 %d 个旧段", deleted);
 }
 
-/* 创建录像器，保存配置和输入流编码参数。 */
+/*
+ * 职责: 创建录像器: 抄一份配置、拷一份源流编码参数, 建录像目录并先清一次旧段
+ * 调用: stream_receiver.c 的 receiver_thread, 首次连上源流后调用一次
+ * 数据: 返回的录像器归调用者所有, 用 recorder_destroy 释放;
+ *       stream_codecpar 为 NULL 或内存不够时返回 NULL
+ */
 recorder_t *recorder_create(const recorder_cfg_t *cfg, AVCodecParameters *stream_codecpar)
 {
     if (!stream_codecpar) { LOG_ERR("recorder 需要 stream_codecpar"); return NULL; }
@@ -165,7 +201,7 @@ recorder_t *recorder_create(const recorder_cfg_t *cfg, AVCodecParameters *stream
     return r;
 }
 
-/* 关闭当前录像段并释放录像器。 */
+/* 关闭当前段并释放录像器; 传 NULL 不做任何事. 由 stream_receiver_stop 在拉流线程结束后调用 */
 void recorder_destroy(recorder_t *r)
 {
     if (!r) return;
@@ -175,7 +211,12 @@ void recorder_destroy(recorder_t *r)
     free(r);
 }
 
-/* 返回当前录像段、写入字节数和运行状态。 */
+/*
+ * 职责: 把当前段的文件名、段序号、已录时长和码率填进调用者给的结构里
+ * 调用: stream_receiver.c 的 stream_receiver_get_status, 运行在 web 的连接线程上, 与写包并发
+ * 数据: st 归调用者所有, 进来先清零; r 或 st 为 NULL 返回 -1, 其余返回 0.
+ *       时长和码率是估算值: 时长用当前墙钟减开段时的墙钟, 码率用已写字节数除以这个时长
+ */
 int recorder_get_status(const recorder_t *r, recorder_status_t *st)
 {
     if (!r || !st) return -1;
@@ -183,7 +224,7 @@ int recorder_get_status(const recorder_t *r, recorder_status_t *st)
     pthread_mutex_lock((pthread_mutex_t *)&r->mtx);
     st->recording = (r->ofmt != NULL && r->header_written);
     st->seg_index = r->seg_index;
-    /* cur_segment 取 basename */
+        /* 只取文件名部分, 不带目录 */
     const char *base = strrchr(r->cur_path, '/');
     snprintf(st->cur_segment, sizeof(st->cur_segment), "%s", base ? base + 1 : r->cur_path);
     long bytes = r->bytes_written;
@@ -196,7 +237,8 @@ int recorder_get_status(const recorder_t *r, recorder_status_t *st)
     return 0;
 }
 
-/* 更新录像分段时长，供后续切段判断使用。 */
+/* 热更新单段时长 (秒), 从下一段开始生效; seconds 小于等于 0 时忽略.
+ * 由 stream_receiver_set_segment_seconds 在 web 的连接线程上调用 */
 void recorder_set_segment_seconds(recorder_t *r, int seconds)
 {
     if (!r || seconds <= 0) return;
@@ -206,15 +248,21 @@ void recorder_set_segment_seconds(recorder_t *r, int seconds)
     LOG_INF("分段时长热更新为 %d 秒(下一段生效)", seconds);
 }
 
-/* 将一个 H.264 包重封装到当前 MP4，并在关键帧处按时长切段。 */
+/*
+ * 职责: 把一个 H.264 压缩包写进当前录像段, 段到期后在关键帧处切到新段; 每段的第一包必须是关键帧
+ * 调用: stream_receiver.c 的 receiver_thread, 每个视频包一次; 只有拉流线程调
+ * 数据: pkt 只读, 写文件用的是 av_packet_clone 拷出来的一份, 不接管 pkt 的所有权;
+ *       ts (秒) 只用来判断段是否到期; 返回 0 表示已写入或按规则丢弃, -1 表示这一包没写进去
+ * 退出: 不循环; 单包写失败只返回 -1, 要不要重连由调用方按连续失败的次数决定
+ */
 int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
 {
     if (!r) return -1;
 
-    /* 需要关键帧才开始/切换段，避免 MP4 损坏 */
+    /* 1. 等关键帧: 新段必须从关键帧开始, 否则解码端缺参考帧解不出来. 等到之前来的非关键帧丢弃 */
     if (r->waiting_key) {
-        if (!is_key) return 0; /* 丢弃直到关键帧 */
-        /* 关键帧到达：若当前无段则开新段 */
+        if (!is_key) return 0; /* 等关键帧期间的非关键帧直接丢弃 */
+        /* 关键帧到了: 手上没有打开的段就开一个 */
         if (!r->ofmt) {
             if (open_segment(r) != 0) return -1;
             r->seg_start_ts = ts;
@@ -222,7 +270,8 @@ int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
         r->waiting_key = 0;
     }
 
-    /* 段时长到达则在下一个关键帧处切段 */
+    /* 2. 切段: 当前段已写过数据、这个包是关键帧、且离开段的时间已达到 segment_seconds,
+     *    三条同时成立才切. 所以只在关键帧处切, 实际段长不短于配置值 */
     if (r->header_written && is_key && (ts - r->seg_start_ts) >= r->cfg.segment_seconds) {
         close_segment(r);
         cleanup_disk(r);
@@ -231,16 +280,18 @@ int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
         r->waiting_key = 0;
     }
 
-    /* 写头（首帧，必须在有有效帧时写） */
+    /* 3. 写文件头: 每段只写一次, 放在第一个有效包之前 */
     if (!r->header_written) {
-        /* 当前实现固定输出时基为1/90000，输入时基差异由后续重标定处理。 */
+        /* 时间戳: 输出时基固定 1/90000, 第 4 步的重打也把输入当成 1/90000,
+         * 本函数拿不到源流的实际时基 */
         r->ost->time_base = (AVRational){1, 90000};
-        /* fMP4降低对最终trailer的依赖，提高写入中断后的可恢复性；
-         * empty_moov先写初始化信息，frag_keyframe按关键帧切fragment，
-         * default_base_moof使用相对moof的默认数据偏移。 */
+        /* 用 fragmented MP4, 降低对最终 trailer 的依赖, 提高写入中断后的可恢复性.
+         * movflags 是 MP4 muxer 的选项, 值是用 + 连起来的三个标志:
+         * empty_moov 把初始化信息写在文件开头; frag_keyframe 每个关键帧开一个 fragment;
+         * default_base_moof 让每个 fragment 用相对自己的数据偏移 */
         AVDictionary *opts = NULL;
         av_dict_set(&opts, "movflags", "+frag_keyframe+empty_moov+default_base_moof", 0);
-        av_dict_set(&opts, "frag_duration", "10000000", 0); /* 10s 一个 fragment 兜底 */
+        av_dict_set(&opts, "frag_duration", "10000000", 0); /* 10s 一个 fragment 兜底 (单位微秒) */
         if (avformat_write_header(r->ofmt, &opts) < 0) {
             LOG_ERR("avformat_write_header 失败");
             av_dict_free(&opts);
@@ -250,13 +301,15 @@ int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
         r->header_written = 1;
     }
 
-    /* 重打时间戳到输出流时基 */
+    /* 4. 拷一份去写: 时间戳从 1/90000 重打到输出时基 (两边相同, 数值不变),
+     *    流下标固定为 0, 因为输出里只有这一路视频 */
     AVPacket *out = av_packet_clone(pkt);
     if (!out) return -1;
     av_packet_rescale_ts(out, (AVRational){1, 90000}, r->ost->time_base);
     out->stream_index = 0;
 
     int ret = av_interleaved_write_frame(r->ofmt, out);
+        /* 已写字节数按包大小累加, 不含 MP4 封装的开销 */
     if (ret >= 0) {
         pthread_mutex_lock(&r->mtx);
         r->bytes_written += out->size;
