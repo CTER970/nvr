@@ -1,0 +1,756 @@
+{
+  "旧版_A": {
+    "gateway_log_total_lines": 457,
+    "stderr_total_lines": 5484,
+    "stdout_total_lines": 16,
+    "新录像段": {
+      "count": 2,
+      "first": [
+        26,
+        "[2026-12-24 16:48:06] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164806_00.mp4"
+      ],
+      "last": [
+        27,
+        "[2026-12-24 16:49:50] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4"
+      ],
+      "samples": [
+        [
+          26,
+          "[2026-12-24 16:48:06] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164806_00.mp4"
+        ],
+        [
+          27,
+          "[2026-12-24 16:49:50] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4"
+        ]
+      ]
+    },
+    "输入会话结束": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "av_read_frame": {
+      "count": 1,
+      "first": [
+        28,
+        "[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连"
+      ],
+      "last": [
+        28,
+        "[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连"
+      ],
+      "samples": [
+        [
+          28,
+          "[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连"
+        ]
+      ]
+    },
+    "写帧失败": {
+      "count": 336,
+      "first": [
+        67,
+        "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+      ],
+      "last": [
+        447,
+        "[2026-12-24 16:54:07] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+      ],
+      "samples": [
+        [
+          67,
+          "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+        ],
+        [
+          68,
+          "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+        ],
+        [
+          69,
+          "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+        ],
+        [
+          446,
+          "[2026-12-24 16:54:07] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+        ],
+        [
+          447,
+          "[2026-12-24 16:54:07] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+        ]
+      ]
+    },
+    "写错重连": {
+      "count": 16,
+      "first": [
+        88,
+        "[2026-12-24 16:51:38] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+      ],
+      "last": [
+        448,
+        "[2026-12-24 16:54:07] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+      ],
+      "samples": [
+        [
+          88,
+          "[2026-12-24 16:51:38] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+        ],
+        [
+          112,
+          "[2026-12-24 16:51:46] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+        ],
+        [
+          136,
+          "[2026-12-24 16:51:57] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+        ],
+        [
+          424,
+          "[2026-12-24 16:53:56] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+        ],
+        [
+          448,
+          "[2026-12-24 16:54:07] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+        ]
+      ]
+    },
+    "休眠重连日志": {
+      "count": 17,
+      "first": [
+        29,
+        "[2026-12-24 16:50:31] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+      ],
+      "last": [
+        449,
+        "[2026-12-24 16:54:07] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+      ],
+      "samples": [
+        [
+          29,
+          "[2026-12-24 16:50:31] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+        ],
+        [
+          89,
+          "[2026-12-24 16:51:38] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+        ],
+        [
+          113,
+          "[2026-12-24 16:51:46] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+        ],
+        [
+          425,
+          "[2026-12-24 16:53:56] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+        ],
+        [
+          449,
+          "[2026-12-24 16:54:07] [INFO ] [stream_receiver.c:215] 休眠 3 秒后重连..."
+        ]
+      ]
+    },
+    "拉流失败_open_input": {
+      "count": 18,
+      "first": [
+        31,
+        "[2026-12-24 16:50:34] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+      ],
+      "last": [
+        65,
+        "[2026-12-24 16:51:26] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+      ],
+      "samples": [
+        [
+          31,
+          "[2026-12-24 16:50:34] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+        ],
+        [
+          33,
+          "[2026-12-24 16:50:37] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+        ],
+        [
+          35,
+          "[2026-12-24 16:50:40] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+        ],
+        [
+          63,
+          "[2026-12-24 16:51:23] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+        ],
+        [
+          65,
+          "[2026-12-24 16:51:26] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+        ]
+      ]
+    },
+    "视频流_open_input成功": {
+      "count": 17,
+      "first": [
+        23,
+        "[2026-12-24 16:47:59] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "last": [
+        426,
+        "[2026-12-24 16:54:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "samples": [
+        [
+          23,
+          "[2026-12-24 16:47:59] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ],
+        [
+          66,
+          "[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ],
+        [
+          90,
+          "[2026-12-24 16:51:45] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ],
+        [
+          402,
+          "[2026-12-24 16:53:55] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ],
+        [
+          426,
+          "[2026-12-24 16:54:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ]
+      ]
+    },
+    "DTS非递增_stderr": {
+      "count": 336,
+      "first": [
+        782,
+        "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 4499"
+      ],
+      "last": [
+        5483,
+        "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687968 >= 94484"
+      ],
+      "samples": [
+        [
+          782,
+          "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 4499"
+        ],
+        [
+          783,
+          "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 8997"
+        ],
+        [
+          784,
+          "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 13496"
+        ],
+        [
+          5482,
+          "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687968 >= 89985"
+        ],
+        [
+          5483,
+          "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687968 >= 94484"
+        ]
+      ]
+    },
+    "DTS非递增_stdout_count": 0,
+    "Invalid_pts_stderr": {
+      "count": 2,
+      "first": [
+        1022,
+        "[mjpeg @ 0x73869c80] Invalid pts (67486) <= last (12350508)"
+      ],
+      "last": [
+        1026,
+        "[mjpeg @ 0x73869c80] Invalid pts (80983) <= last (12350508)"
+      ],
+      "samples": [
+        [
+          1022,
+          "[mjpeg @ 0x73869c80] Invalid pts (67486) <= last (12350508)"
+        ],
+        [
+          1026,
+          "[mjpeg @ 0x73869c80] Invalid pts (80983) <= last (12350508)"
+        ]
+      ]
+    },
+    "Invalid_pts_stdout_count": 0,
+    "sample_csv_special_rows": {
+      "159": "158.001,12524.66,16:50:31.131,1,True,True,rec_20261224_164950_01.mp4,rec_20261224_164806_00.mp4:3418051 rec_20261224_164950_01.mp4:875861,rec_20261224_164950_01.mp4,,90f928927367,9700,0,",
+      "223": "222.001,12588.66,16:51:35.132,1,False,True,rec_20261224_164950_01.mp4,rec_20261224_164806_00.mp4:3418051 rec_20261224_164950_01.mp4:875861,rec_20261224_164950_01.mp4,,90f928927367,9700,0,",
+      "378": "377.001,12743.66,16:54:10.131,1,False,True,rec_20261224_164950_01.mp4,rec_20261224_164806_00.mp4:3418051 rec_20261224_164950_01.mp4:875861,rec_20261224_164950_01.mp4,,90f928927367,9700,0,"
+    }
+  },
+  "旧版_B": {
+    "gateway_log_total_lines": 30,
+    "stderr_total_lines": 273,
+    "stdout_total_lines": 16,
+    "新录像段": {
+      "count": 2,
+      "first": [
+        26,
+        "[2026-12-24 16:56:46] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165646_00.mp4"
+      ],
+      "last": [
+        27,
+        "[2026-12-24 16:58:02] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4"
+      ],
+      "samples": [
+        [
+          26,
+          "[2026-12-24 16:56:46] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165646_00.mp4"
+        ],
+        [
+          27,
+          "[2026-12-24 16:58:02] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4"
+        ]
+      ]
+    },
+    "输入会话结束": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "av_read_frame": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写帧失败": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写错重连": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "休眠重连日志": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "拉流失败_open_input": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "视频流_open_input成功": {
+      "count": 1,
+      "first": [
+        23,
+        "[2026-12-24 16:56:38] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "last": [
+        23,
+        "[2026-12-24 16:56:38] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "samples": [
+        [
+          23,
+          "[2026-12-24 16:56:38] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ]
+      ]
+    },
+    "DTS非递增_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "DTS非递增_stdout_count": 0,
+    "Invalid_pts_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "Invalid_pts_stdout_count": 0,
+    "sample_csv_special_rows": {}
+  },
+  "旧版_B2": {
+    "gateway_log_total_lines": 37,
+    "stderr_total_lines": 521,
+    "stdout_total_lines": 16,
+    "新录像段": {
+      "count": 4,
+      "first": [
+        26,
+        "[2026-12-24 17:10:23] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4"
+      ],
+      "last": [
+        29,
+        "[2026-12-24 17:16:04] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171604_03.mp4"
+      ],
+      "samples": [
+        [
+          26,
+          "[2026-12-24 17:10:23] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4"
+        ],
+        [
+          27,
+          "[2026-12-24 17:11:47] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171147_01.mp4"
+        ],
+        [
+          28,
+          "[2026-12-24 17:14:42] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4"
+        ],
+        [
+          28,
+          "[2026-12-24 17:14:42] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4"
+        ],
+        [
+          29,
+          "[2026-12-24 17:16:04] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171604_03.mp4"
+        ]
+      ]
+    },
+    "输入会话结束": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "av_read_frame": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写帧失败": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写错重连": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "休眠重连日志": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "拉流失败_open_input": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "视频流_open_input成功": {
+      "count": 1,
+      "first": [
+        23,
+        "[2026-12-24 17:10:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "last": [
+        23,
+        "[2026-12-24 17:10:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "samples": [
+        [
+          23,
+          "[2026-12-24 17:10:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+        ]
+      ]
+    },
+    "DTS非递增_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "DTS非递增_stdout_count": 0,
+    "Invalid_pts_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "Invalid_pts_stdout_count": 0,
+    "sample_csv_special_rows": {
+      "146": "145.001,13847.50,17:12:33.970,1,True,True,rec_20261224_171147_01.mp4,rec_20261224_171023_00.mp4:4073335 rec_20261224_171147_01.mp4:1100762,rec_20261224_171147_01.mp4,,3cba33c97c36,10303,1,",
+      "281": "280.001,13982.50,17:14:48.970,1,True,True,rec_20261224_171442_02.mp4,rec_20261224_171023_00.mp4:4073335 rec_20261224_171147_01.mp4:2598553 rec_20261224_171442_02.mp4:745,rec_20261224_171442_02.mp4,,a16b00c07811,10668,1,"
+    }
+  },
+  "候选版_A": {
+    "gateway_log_total_lines": 71,
+    "stderr_total_lines": 817,
+    "stdout_total_lines": 16,
+    "新录像段": {
+      "count": 4,
+      "first": [
+        26,
+        "[2026-12-24 17:19:08] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_171908_00.mp4"
+      ],
+      "last": [
+        63,
+        "[2026-12-24 17:24:49] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172449_03.mp4"
+      ],
+      "samples": [
+        [
+          26,
+          "[2026-12-24 17:19:08] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_171908_00.mp4"
+        ],
+        [
+          27,
+          "[2026-12-24 17:20:49] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4"
+        ],
+        [
+          62,
+          "[2026-12-24 17:22:46] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4"
+        ],
+        [
+          62,
+          "[2026-12-24 17:22:46] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4"
+        ],
+        [
+          63,
+          "[2026-12-24 17:24:49] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172449_03.mp4"
+        ]
+      ]
+    },
+    "输入会话结束": {
+      "count": 1,
+      "first": [
+        29,
+        "[2026-12-24 17:21:38] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4"
+      ],
+      "last": [
+        29,
+        "[2026-12-24 17:21:38] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4"
+      ],
+      "samples": [
+        [
+          29,
+          "[2026-12-24 17:21:38] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4"
+        ]
+      ]
+    },
+    "av_read_frame": {
+      "count": 1,
+      "first": [
+        28,
+        "[2026-12-24 17:21:38] [WARN ] [stream_receiver.c:188] av_read_frame: End of file，准备重连"
+      ],
+      "last": [
+        28,
+        "[2026-12-24 17:21:38] [WARN ] [stream_receiver.c:188] av_read_frame: End of file，准备重连"
+      ],
+      "samples": [
+        [
+          28,
+          "[2026-12-24 17:21:38] [WARN ] [stream_receiver.c:188] av_read_frame: End of file，准备重连"
+        ]
+      ]
+    },
+    "写帧失败": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写错重连": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "休眠重连日志": {
+      "count": 1,
+      "first": [
+        30,
+        "[2026-12-24 17:21:38] [INFO ] [stream_receiver.c:238] 休眠 3 秒后重连..."
+      ],
+      "last": [
+        30,
+        "[2026-12-24 17:21:38] [INFO ] [stream_receiver.c:238] 休眠 3 秒后重连..."
+      ],
+      "samples": [
+        [
+          30,
+          "[2026-12-24 17:21:38] [INFO ] [stream_receiver.c:238] 休眠 3 秒后重连..."
+        ]
+      ]
+    },
+    "拉流失败_open_input": {
+      "count": 15,
+      "first": [
+        32,
+        "[2026-12-24 17:21:41] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+      ],
+      "last": [
+        60,
+        "[2026-12-24 17:22:24] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+      ],
+      "samples": [
+        [
+          32,
+          "[2026-12-24 17:21:41] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+        ],
+        [
+          34,
+          "[2026-12-24 17:21:44] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+        ],
+        [
+          36,
+          "[2026-12-24 17:21:47] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+        ],
+        [
+          58,
+          "[2026-12-24 17:22:21] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+        ],
+        [
+          60,
+          "[2026-12-24 17:22:24] [WARN ] [stream_receiver.c:133] 拉流失败，3 秒后重连..."
+        ]
+      ]
+    },
+    "视频流_open_input成功": {
+      "count": 2,
+      "first": [
+        23,
+        "[2026-12-24 17:19:00] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "last": [
+        61,
+        "[2026-12-24 17:22:34] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "samples": [
+        [
+          23,
+          "[2026-12-24 17:19:00] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+        ],
+        [
+          61,
+          "[2026-12-24 17:22:34] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+        ]
+      ]
+    },
+    "DTS非递增_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "DTS非递增_stdout_count": 0,
+    "Invalid_pts_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "Invalid_pts_stdout_count": 0,
+    "sample_csv_special_rows": {}
+  },
+  "候选版_B": {
+    "gateway_log_total_lines": 37,
+    "stderr_total_lines": 536,
+    "stdout_total_lines": 16,
+    "新录像段": {
+      "count": 4,
+      "first": [
+        26,
+        "[2026-12-24 17:28:06] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172806_00.mp4"
+      ],
+      "last": [
+        29,
+        "[2026-12-24 17:33:29] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173329_03.mp4"
+      ],
+      "samples": [
+        [
+          26,
+          "[2026-12-24 17:28:06] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172806_00.mp4"
+        ],
+        [
+          27,
+          "[2026-12-24 17:29:57] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172957_01.mp4"
+        ],
+        [
+          28,
+          "[2026-12-24 17:32:07] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173207_02.mp4"
+        ],
+        [
+          28,
+          "[2026-12-24 17:32:07] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173207_02.mp4"
+        ],
+        [
+          29,
+          "[2026-12-24 17:33:29] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173329_03.mp4"
+        ]
+      ]
+    },
+    "输入会话结束": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "av_read_frame": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写帧失败": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "写错重连": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "休眠重连日志": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "拉流失败_open_input": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "视频流_open_input成功": {
+      "count": 1,
+      "first": [
+        23,
+        "[2026-12-24 17:27:59] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "last": [
+        23,
+        "[2026-12-24 17:27:59] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      "samples": [
+        [
+          23,
+          "[2026-12-24 17:27:59] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps"
+        ]
+      ]
+    },
+    "DTS非递增_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "DTS非递增_stdout_count": 0,
+    "Invalid_pts_stderr": {
+      "count": 0,
+      "first": null,
+      "last": null,
+      "samples": []
+    },
+    "Invalid_pts_stdout_count": 0,
+    "sample_csv_special_rows": {}
+  }
+}

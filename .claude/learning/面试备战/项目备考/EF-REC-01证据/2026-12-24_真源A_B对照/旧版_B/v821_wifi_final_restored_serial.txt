@@ -1,0 +1,28 @@
+
+root@(none):/# 
+##### CMD: wifi -i; ifconfig wlan0; wifi -l
+wifi -i; ifconfig wlan0; wifi -l
+WINF: -------------------------------------
+WINF: * support mode:(sta | ap | --- | ---)
+WINF: * current mode:(sta & -- & --- & ---)
+WINF: * sta state: NET_CONNECTED
+WWAR: wifi unspport mode function
+WINF: * xrlink version:
+WINF: -------------------------------------
+wlan0     Link encap:Ethernet  HWaddr 38:2A:8C:0F:4F:6A  
+          inet addr:192.168.50.20  Bcast:192.168.50.255  Mask:255.255.255.0
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:15456 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:36883 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:1043924 (1019.4 KiB)  TX bytes:51931053 (49.5 MiB)
+
+root@(none):/# WINF: list connected ap
+WINF: sta id: -1
+WINF: sta freq: 2462
+WINF: sta rssi: -49
+WINF: sta bssid: a8:b5:8e:da:06:1e
+WINF: sta ssid: EdgeFusion-Board
+WINF: sta mac_addr: 38:2a:8c:0f:4f:6a
+WINF: sta ip_addr: 192.168.50.20
+WINF: sta sec: [WPA2]

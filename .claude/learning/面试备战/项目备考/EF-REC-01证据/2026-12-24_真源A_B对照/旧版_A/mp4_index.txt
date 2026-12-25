@@ -1,0 +1,2 @@
+rec_20261224_164806_00.mp4 size=3418051 timescale=90000 mdhd_s=0.0 stts_s=89.9855 samples=353 keys=3 first_key=True fps=3.923
+rec_20261224_164950_01.mp4 size=1409378 timescale=90000 mdhd_s=0.0 stts_s=46.9426 samples=176 keys=4 first_key=True fps=3.749

@@ -1,0 +1,25 @@
+{
+  "label": "old_A",
+  "group": "A",
+  "ver": "old",
+  "expected_binary_md5": "5e1496ab98a90f212da3e8ae96a8b8d8",
+  "binary_path_on_board": "/root/efrec01_truesrc/bin/edgefusion_gateway_old",
+  "run_dir_on_board": "/root/efrec01_truesrc/runs/old_A",
+  "local_full_dir": "D:\\EdgeFusion_efrec01_media\\2026-12-24_真源A_B\\old_A",
+  "repo_dir": "C:\\Users\\Windows\\Desktop\\EdgeFusion_Smart_NVR\\.claude\\learning\\面试备战\\项目备考\\EF-REC-01证据\\2026-12-24_真源A_B对照\\旧版_A",
+  "start_pc_wall": "2026-12-24 16:47:44",
+  "precheck": {
+    "df": "/dev/root       1.5G  686M  696M  50% /",
+    "md5s": "5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old\nfb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway\n5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab\n7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf\n",
+    "v821_before": {
+      "sample_pid": 275,
+      "v821_uptime": 12334.63,
+      "rtsp_listen": true
+    },
+    "keeper_pid": "164"
+  },
+  "gateway_pid": 10613,
+  "board_epoch_minus_pc_epoch_sec_approx": -1.438,
+  "end_board_df": "/dev/root       1.5G  692M  690M  51% /",
+  "error_text": null
+}

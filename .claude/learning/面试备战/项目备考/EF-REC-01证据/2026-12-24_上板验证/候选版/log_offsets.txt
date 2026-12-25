@@ -1,0 +1,1 @@
+gateway_testsrc.log lines_before=761 stdout_testsrc.log lines_before=888

@@ -1,0 +1,29 @@
+{
+  "label": "cand_B",
+  "group": "B",
+  "ver": "cand",
+  "expected_binary_md5": "fb126a3af0acffcf3fecf22adb123afa",
+  "binary_path_on_board": "/root/efrec01_truesrc/bin/edgefusion_gateway_cand",
+  "run_dir_on_board": "/root/efrec01_truesrc/runs/cand_B",
+  "local_full_dir": "D:\\EdgeFusion_efrec01_media\\2026-12-24_真源A_B\\cand_B",
+  "repo_dir": "C:\\Users\\Windows\\Desktop\\EdgeFusion_Smart_NVR\\.claude\\learning\\面试备战\\项目备考\\EF-REC-01证据\\2026-12-24_真源A_B对照\\候选版_B",
+  "start_pc_wall": "2026-12-24 17:27:39",
+  "precheck": {
+    "df": "/dev/root       1.5G  686M  696M  50% /",
+    "md5s": "fb126a3af0acffcf3fecf22adb123afa  /root/efrec01_truesrc/bin/edgefusion_gateway_cand\nfb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway\n5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab\n7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf\n",
+    "v821_before": {
+      "sample_pid": 13965,
+      "v821_uptime": 14731.83,
+      "rtsp_listen": true
+    },
+    "keeper_pid": "13958"
+  },
+  "gateway_pid": 16493,
+  "serial_b_pre_tail": "\nroot@(none):/# \n##### CMD: echo B_SER_PRE; pidof sample_rtsp; wifi -i\necho B_SER_PRE; pidof sample_rtsp; wifi -i\nB_SER_PRE\n13965\nroot@(none):/# WINF: -------------------------------------\nWINF: * support mode:(sta | ap | --- | ---)\nWINF: * current mode:(sta & -- & --- & ---)\nWINF: * sta state: NET_CONNECTED\nWWAR: wifi unspport mode function\nWINF: * xrlink version:\nWINF: -------------------------------------\n",
+  "b_disconnect_method": "wifi -a disable; wifi -d",
+  "sample_pid_pre_b": 13965,
+  "sample_pid_end_b": 13965,
+  "board_epoch_minus_pc_epoch_sec_approx": -1.436,
+  "end_board_df": "/dev/root       1.5G  696M  686M  51% /",
+  "error_text": null
+}

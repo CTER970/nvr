@@ -1,0 +1,46 @@
+### 0) 段文件 md5 (2026-12-24 17:03:03)
+53918dd245f60a440e9103e9a69669f2  ./rec_20261224_165646_00.mp4
+9920f4997fdf480c97ade1c64de55f0d  ./rec_20261224_165802_01.mp4
+
+### 1) 段文件清单 (2026-12-24 17:03:03)
+total 4828
+-rw------- 1 root root 3592084 2026-12-24 16:58:02.050001361 +0800 rec_20261224_165646_00.mp4
+-rw------- 1 root root 1349678 2026-12-24 16:58:45.520001366 +0800 rec_20261224_165802_01.mp4
+
+### 2) 每段包数与封装时长（ffmpeg -c copy -f null，不解码）
+rec_20261224_165646_00.mp4  rc=0  frame=232  out_time=00:01:00.840178  size=3592084
+rec_20261224_165802_01.mp4  rc=0  frame=170  out_time=00:00:44.492756  size=1349678
+
+### 3) 完整解码 rec_20261224_165646_00.mp4
+ffmpeg 退出码 0
+解码帧数: frame=215
+解码时长(媒体时间): out_time=00:01:00.900000
+警告/错误行数: 15
+[h264 @ 0x10ee1b0] error while decoding MB 29 56, bytestream -21
+[h264 @ 0x1111920] error while decoding MB 29 56, bytestream -21
+/root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165646_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 4 times
+[h264 @ 0x1111920] cabac decode of qscale diff failed at 36 64
+[h264 @ 0x1111920] error while decoding MB 36 64, bytestream 228
+/root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165646_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+第一帧存图: 18105 bytes
+
+### 3) 完整解码 rec_20261224_165802_01.mp4
+ffmpeg 退出码 0
+解码帧数: frame=150
+解码时长(媒体时间): out_time=00:00:44.550000
+警告/错误行数: 26
+[h264 @ 0x15b61b0] error while decoding MB 54 14, bytestream 231
+[h264 @ 0x15b61b0] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x15b61b0] error while decoding MB 0 24, bytestream 1735
+[h264 @ 0x16c2710] error while decoding MB 54 14, bytestream 231
+/root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x16c2710] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x16c2710] error while decoding MB 0 24, bytestream 1735
+/root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4: corrupt decoded frame in stream 0
+第一帧存图: 4873 bytes
+
+### 4) 网关进程是否已退出、录像目录里还有没有被打开的文件
+12145 /root/efrec01_truesrc/bin/edgefusion_gateway_old -path /root/efrec01_truesrc/runs/old_B/gateway.conf
+(进程列表结束)

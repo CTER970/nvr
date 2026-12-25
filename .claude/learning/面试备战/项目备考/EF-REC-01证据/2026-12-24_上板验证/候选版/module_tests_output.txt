@@ -1,0 +1,68 @@
+EF-REC-01 模块测试: 单段时长 10 秒, 录像根目录 /tmp/ef_rec_test_20261224
+
+[T1] 未开段时结束会话
+  ok   结束后 recording 为 0
+  ok   目录里没有生成任何文件
+
+[T2] 结束会话并重复结束
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t2/t2_20261224_135401_00.mp4
+  ok   关键帧开段并写入
+  ok   写入期间 recording 为 1
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t2/t2_20261224_135401_00.mp4
+  ok   结束会话后 recording 为 0
+  ok   目录里只有这一个段
+  ok   旧段文件非空
+  ok   重复结束后文件个数和大小都不变
+
+[T3] 新会话先来非关键帧、后来关键帧 (时间戳从 0 开始)
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t3/t3_20261224_135401_00.mp4
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t3/t3_20261224_135401_00.mp4
+  ok   新会话的非关键帧被丢弃 (返回 0)
+  ok   丢弃非关键帧之后没有开新段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t3/t3_20261224_135401_01.mp4
+  ok   新会话的关键帧写入
+  ok   关键帧开了一个新段
+  ok   新段文件名与旧段不同
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t3/t3_20261224_135401_01.mp4
+
+[T4] 新会话的时间戳接着涨, 并验证正常切段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t4/t4_20261224_135401_00.mp4
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t4/t4_20261224_135401_00.mp4
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t4/t4_20261224_135401_01.mp4
+  ok   新会话的关键帧写入
+  ok   新会话的关键帧开了新段
+  ok   离开新段起点 9 秒时的关键帧不切段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t4/t4_20261224_135401_02.mp4
+  ok   离开新段起点 10 秒时的关键帧切段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t4/t4_20261224_135401_02.mp4
+
+[T5] 起始包没有可用时间戳, 之后才有
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t5/t5_20261224_135401_00.mp4
+  ok   时间戳无效的关键帧照常开段
+  ok   还没有基准时来的关键帧不切段
+  ok   第一个有效时间戳只用来建立基准, 这时不切段
+  ok   离开基准 9 秒时的关键帧不切段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t5/t5_20261224_135401_01.mp4
+  ok   离开基准 10 秒时的关键帧切段
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t5/t5_20261224_135401_01.mp4
+
+[T6] 观察: 包本身没有时间戳
+[2026-12-24 13:54:01] [INFO ] [recorder.c:127] 新录像段: /tmp/ef_rec_test_20261224/t6/t6_20261224_135401_00.mp4
+[mp4 @ 0x6914d0] Timestamps are unset in a packet for stream 0. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[mp4 @ 0x6914d0] Encoder did not produce proper pts, making some up.
+[2026-12-24 13:54:01] [INFO ] [recorder.c:350] 输入会话结束, 封口当前录像段: /tmp/ef_rec_test_20261224/t6/t6_20261224_135401_00.mp4
+[mp4 @ 0x6914d0] Estimating the duration of the last packet in a fragment, consider setting the duration field in AVPacket instead.
+  观察: 10 个包里写入成功 10 个、失败 0 个; 目录里 1 个段, 共 1042 字节
+
+==== 全部通过: 0 项检查没通过 ====
+EXIT=0
+--- 产物目录
+total 0
+drwx------ 2 root root  40 Dec 24 13:54 t1
+drwx------ 2 root root  60 Dec 24 13:54 t2
+drwx------ 2 root root  80 Dec 24 13:54 t3
+drwx------ 2 root root 100 Dec 24 13:54 t4
+drwx------ 2 root root  80 Dec 24 13:54 t5
+drwx------ 2 root root  60 Dec 24 13:54 t6
+--- 进程残留检查
+(end)

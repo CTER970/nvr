@@ -1,0 +1,620 @@
+{
+  "dir": "C:\\Users\\Windows\\Desktop\\EdgeFusion_Smart_NVR\\.claude\\learning\\面试备战\\项目备考\\EF-REC-01证据\\2026-12-24_真源A_B对照\\旧版_A",
+  "error_in_run": null,
+  "gateway_start_event": {
+    "pc_wall": "16:47:56.714",
+    "pid": "10613"
+  },
+  "milestones_events": [
+    {
+      "ev": "baseline_ok",
+      "pc_wall": "16:50:21.488",
+      "pc_rel_s": 156.625,
+      "board_uptime": null,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_stop_cmd_begin",
+      "pc_wall": "16:50:22.431",
+      "pc_rel_s": 157.563,
+      "board_uptime": 12514.85,
+      "old_sample_pid": 275,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_source_stopped_ack",
+      "pc_wall": "16:50:26.466",
+      "pc_rel_s": 161.594,
+      "board_uptime": 12518.89,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_first_av_read_frame_observed",
+      "pc_wall": "16:50:32.926",
+      "pc_rel_s": 168.063,
+      "board_uptime": 12525.35,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": "28:[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连",
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_stop_window_end_restore_cmd",
+      "pc_wall": "16:51:29.480",
+      "pc_rel_s": 224.61,
+      "board_uptime": null,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": 63.828,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_new_sample_pid",
+      "pc_wall": "16:51:31.729",
+      "pc_rel_s": 226.86,
+      "board_uptime": null,
+      "old_sample_pid": 275,
+      "new_sample_pid": 11591,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "T_ready_source_serving",
+      "pc_wall": "16:51:32.315",
+      "pc_rel_s": 227.438,
+      "board_uptime": 12584.74,
+      "old_sample_pid": 275,
+      "new_sample_pid": 11591,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": 0.125,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "A_gw_reconnect_open_input",
+      "pc_wall": "16:51:38.987",
+      "pc_rel_s": 234.11,
+      "board_uptime": 12591.38,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": "66:[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps",
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "gateway_open_mp4_fds_before_stop",
+      "pc_wall": "16:54:10.829",
+      "pc_rel_s": 385.954,
+      "board_uptime": null,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": 1,
+      "lines": [
+        "l-wx------ 1 root root 64 Dec 24 16:48 10 -> /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4"
+      ],
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "gateway_stop_result",
+      "pc_wall": "16:54:13.083",
+      "pc_rel_s": 388.219,
+      "board_uptime": null,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": 2.27,
+      "state": "GONE",
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    },
+    {
+      "ev": "board_file_checks_begin",
+      "pc_wall": "16:54:19.154",
+      "pc_rel_s": 394.282,
+      "board_uptime": null,
+      "old_sample_pid": null,
+      "new_sample_pid": null,
+      "sample_pid_pre": null,
+      "sample_pid_after": null,
+      "sample_pid_end": null,
+      "same_sample_process": null,
+      "dt_from_restore_cmd_s": null,
+      "dt_from_restore_s": null,
+      "dt_from_disconnect_s": null,
+      "elapsed_from_stop_ack_s": null,
+      "window_actual_s": null,
+      "dt_s": null,
+      "state": null,
+      "count": null,
+      "lines": null,
+      "first_av_read_frame": null,
+      "line": null,
+      "name": null,
+      "method": null,
+      "dt_from_cmd_s": null,
+      "size": null
+    }
+  ],
+  "counts": {
+    "segments_opened": 2,
+    "segments_lines": [
+      [
+        26,
+        "[2026-12-24 16:48:06] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164806_00.mp4"
+      ],
+      [
+        27,
+        "[2026-12-24 16:49:50] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4"
+      ]
+    ],
+    "av_read_frame": 1,
+    "av_read_frame_first5": [
+      [
+        28,
+        "[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连"
+      ]
+    ],
+    "av_read_frame_last": [
+      28,
+      "[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连"
+    ],
+    "write_fail": 336,
+    "write_fail_first3": [
+      [
+        67,
+        "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+      ],
+      [
+        68,
+        "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+      ],
+      [
+        69,
+        "[2026-12-24 16:51:35] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+      ]
+    ],
+    "write_fail_last": [
+      447,
+      "[2026-12-24 16:54:07] [WARN ] [recorder.c:320] 写帧失败 ret=-22"
+    ],
+    "write_fail_distinct_seconds": 40,
+    "write_err_reconnect": 16,
+    "write_err_reconnect_first3": [
+      [
+        88,
+        "[2026-12-24 16:51:38] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+      ],
+      [
+        112,
+        "[2026-12-24 16:51:46] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+      ],
+      [
+        136,
+        "[2026-12-24 16:51:57] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+      ]
+    ],
+    "write_err_reconnect_last": [
+      448,
+      "[2026-12-24 16:54:07] [WARN ] [stream_receiver.c:192] 录像写错误过多，重连"
+    ],
+    "write_err_reconnect_gaps_s_first15": [
+      8.0,
+      11.0,
+      9.0,
+      11.0,
+      9.0,
+      11.0,
+      9.0,
+      10.0,
+      10.0,
+      10.0,
+      11.0,
+      9.0,
+      11.0,
+      9.0,
+      11.0
+    ],
+    "write_err_reconnect_span_s": 149.0,
+    "open_input_ok_视频流": 17,
+    "open_input_ok_lines": [
+      [
+        23,
+        "[2026-12-24 16:47:59] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        66,
+        "[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        90,
+        "[2026-12-24 16:51:45] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        114,
+        "[2026-12-24 16:51:55] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        138,
+        "[2026-12-24 16:52:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        162,
+        "[2026-12-24 16:52:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        186,
+        "[2026-12-24 16:52:25] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        210,
+        "[2026-12-24 16:52:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        234,
+        "[2026-12-24 16:52:45] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        258,
+        "[2026-12-24 16:52:55] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        282,
+        "[2026-12-24 16:53:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        306,
+        "[2026-12-24 16:53:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        330,
+        "[2026-12-24 16:53:25] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        354,
+        "[2026-12-24 16:53:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        378,
+        "[2026-12-24 16:53:45] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        402,
+        "[2026-12-24 16:53:55] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ],
+      [
+        426,
+        "[2026-12-24 16:54:05] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+      ]
+    ],
+    "conn_open_fail_拉流失败": 18,
+    "conn_open_fail_first3": [
+      [
+        31,
+        "[2026-12-24 16:50:34] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+      ],
+      [
+        33,
+        "[2026-12-24 16:50:37] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+      ],
+      [
+        35,
+        "[2026-12-24 16:50:40] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+      ]
+    ],
+    "conn_open_fail_last": [
+      65,
+      "[2026-12-24 16:51:26] [WARN ] [stream_receiver.c:130] 拉流失败，3 秒后重连..."
+    ],
+    "sleep_before_reconnect_秒后重连": 35,
+    "seal_session_输入会话结束": 0,
+    "seal_lines": [],
+    "cleanup_deleted_删除旧录像": 0,
+    "non_monotonic_dts_stderr": 336,
+    "non_monotonic_dts_stdout": 0,
+    "dts_first3_stderr": [
+      [
+        782,
+        "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 4499"
+      ],
+      [
+        783,
+        "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 8997"
+      ],
+      [
+        784,
+        "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687953 >= 13496"
+      ]
+    ],
+    "dts_last_stderr": [
+      5483,
+      "[mp4 @ 0x712ff8c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 12687968 >= 94484"
+    ],
+    "Invalid_pts_stderr": 2,
+    "Invalid_pts_stdout": 0,
+    "Invalid_pts_stderr_first3": [
+      [
+        1022,
+        "[mjpeg @ 0x73869c80] Invalid pts (67486) <= last (12350508)"
+      ],
+      [
+        1026,
+        "[mjpeg @ 0x73869c80] Invalid pts (80983) <= last (12350508)"
+      ]
+    ],
+    "Invalid_pts_stderr_last": [
+      1026,
+      "[mjpeg @ 0x73869c80] Invalid pts (80983) <= last (12350508)"
+    ],
+    "Invalid_pts_first_ts": null,
+    "Invalid_pts_last_ts": null
+  },
+  "csv_stats_post_ready": {
+    "rows": 162,
+    "recording_true_rows": 159,
+    "connected_true_rows": 22,
+    "snap_new_rows": 0,
+    "distinct_snap_md5": 1,
+    "longest_no_snap_change_s": 159,
+    "cur_segment_counts": {
+      "rec_20261224_164950_01.mp4": 159,
+      "": 3
+    },
+    "last_row_open_fds": [],
+    "first_wall": "16:51:32.132",
+    "last_wall": "16:54:13.132"
+  },
+  "csv_stats_all_gateway_alive": {
+    "rows": 377,
+    "recording_true_rows": 364,
+    "connected_true_rows": 174,
+    "snap_new_rows": 82,
+    "distinct_snap_md5": 82,
+    "longest_no_snap_change_s": 221,
+    "cur_segment_counts": {
+      "": 13,
+      "rec_20261224_164806_00.mp4": 104,
+      "rec_20261224_164950_01.mp4": 260
+    },
+    "last_row_open_fds": [
+      "rec_20261224_164950_01.mp4"
+    ],
+    "first_wall": "16:47:54.133",
+    "last_wall": "16:54:10.131"
+  },
+  "interrupted_or_longest_open_segment_size_track": {
+    "rec_20261224_164950_01.mp4": {
+      "open_row_count": 260,
+      "size_first": 745,
+      "size_last": 1409378,
+      "last_wall": "16:54:13.132",
+      "size_at_ready": 875861,
+      "size_at_post_end": 1409378
+    }
+  },
+  "mp4_index": [
+    {
+      "file": "rec_20261224_164806_00.mp4",
+      "size_bytes": 3418051,
+      "mdat_brand_ok": true,
+      "timescale": 90000,
+      "mdhd_duration_units": 0,
+      "mdhd_duration_s": 0.0,
+      "stts_sample_count": 353,
+      "stts_media_duration_s": 89.9855,
+      "sample_size_fixed": 0,
+      "stsz_sample_count": 353,
+      "keyframe_count": 3,
+      "first_sample_is_key": true,
+      "first_five_key_indices": [
+        1,
+        101,
+        192
+      ],
+      "max_tfdt_step_deviation_s": 0.0,
+      "mp4_mode": "fragmented(moof/trun)",
+      "fragment_sample_count": 353,
+      "avg_fps_from_stts": 3.923,
+      "first_sample_dts_units": 0,
+      "first_sample_dts_s": 0.0,
+      "last_sample_dts_end_s": 89.9855
+    },
+    {
+      "file": "rec_20261224_164950_01.mp4",
+      "size_bytes": 1409378,
+      "mdat_brand_ok": true,
+      "timescale": 90000,
+      "mdhd_duration_units": 0,
+      "mdhd_duration_s": 0.0,
+      "stts_sample_count": 176,
+      "stts_media_duration_s": 46.9426,
+      "sample_size_fixed": 0,
+      "stsz_sample_count": 176,
+      "keyframe_count": 4,
+      "first_sample_is_key": true,
+      "first_five_key_indices": [
+        1,
+        9,
+        83,
+        117
+      ],
+      "max_tfdt_step_deviation_s": 0.0,
+      "mp4_mode": "fragmented(moof/trun)",
+      "fragment_sample_count": 176,
+      "avg_fps_from_stts": 3.749,
+      "first_sample_dts_units": 0,
+      "first_sample_dts_s": 0.0,
+      "last_sample_dts_end_s": 46.9426
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 本文档用于帮助快速理解 EdgeFusion Smart NVR 的项目背景、系统架构、模块职责、数据流、接口定义和关键函数。阅读时建议先把它当作“项目地图”，再进入各个源码文件。
 
+> 2026-12-24 核对：第 5.2–5.4 节与第 7.2–7.3 节已按当前工作树对齐（含 EF-REC-01 断流封口、时间戳有效标志与 JPEG 编码时间戳改动）。
+
 ## 1. 项目背景
 
 EdgeFusion Smart NVR 是一个面向低成本嵌入式场景的端边云协同智能网络录像机项目。
@@ -249,26 +251,32 @@ typedef struct {
 - 初始化帧抽取器 `frame_grabber`。
 - 初始化本地 RTSP 转发服务 `rtsp_server`。
 - 在主循环中读取 AVPacket，并分发给录像、JPEG 抽帧和 RTSP 转发。
-- 拉流失败后等待 `rtsp_reconnect_s` 秒重连。
+- 拉流失败后等待 `rtsp_reconnect_s` 秒重连。取包失败（断流或读错误）时，先让录像器封口当前录像段再重连；重连后沿用同一个录像器对象，但等下一个关键帧另开新文件，录像段不跨连接。
 
 关键函数：
 
 | 函数 | 作用 |
 | --- | --- |
 | `open_input()` | 打开 RTSP 输入，设置 `rtsp_transport`、`analyzeduration`、`probesize` 等 FFmpeg 参数 |
-| `receiver_thread()` | 拉流线程主体，负责连接、读包、分发、重连 |
+| `receiver_thread()` | 拉流线程主体，负责连接、读包、分发、重连；取包失败退出循环且网关仍在运行时，先调 `recorder_input_session_end()` 封口当前段再重连 |
 | `stream_receiver_start()` | 初始化 FFmpeg 网络层并创建拉流线程 |
 | `stream_receiver_stop()` | 停止线程并释放 FFmpeg、recorder、frame_grabber、rtsp_server |
-| `stream_receiver_get_status()` | 给 Web `/api/status` 聚合拉流和录像状态 |
+| `stream_receiver_get_status()` | 给 Web `/api/status` 聚合拉流和录像状态：`connected` 看 `g_ic` 是否非空，`recording` 取录像器当前段状态 |
 | `stream_receiver_set_segment_seconds()` | 热更新录像分段时长 |
 
 数据分发逻辑：
 
 ```text
-av_read_frame()
-  -> recorder_write_packet()
-  -> frame_grabber_feed()
-  -> rtsp_server_on_packet()
+av_read_frame() 成功
+  -> 计算 ts 与 ts_valid（优先 PTS，缺失退 DTS；都缺则 ts_valid=0）
+  -> recorder_write_packet()      # 录像主路
+  -> frame_grabber_feed()         # 抽帧旁路
+  -> rtsp_server_on_packet()      # 转发旁路（同步发送）
+av_read_frame() 失败（断流 / 读错误）
+  -> read_failed = 1，跳出取包循环
+  -> g_ic = NULL; avformat_close_input()
+  -> recorder_input_session_end() # 仅 read_failed && g_running 时封口当前段
+  -> 等待 rtsp_reconnect_s 秒后重连，等关键帧开新段
 ```
 
 这里有一个重要设计：录像和 RTSP 转发都尽量复用 H.264 压缩包，不做不必要的解码和重编码。只有 Web 预览和 AI 上云需要 JPEG 时，才走 `frame_grabber` 旁路解码。
@@ -285,6 +293,7 @@ av_read_frame()
 - 将 RTSP 输入中的 H.264 AVPacket remux 到 MP4。
 - 按时间分段生成录像文件。
 - 确保新段从关键帧开始，避免 MP4 不可解码。
+- 输入会话结束（断流或读错误）时封口当前段，录像段不跨连接。
 - 使用 fragmented MP4 参数提升断电安全性。
 - 监控剩余空间，不足时删除最旧录像。
 - 提供录像状态给 Web。
@@ -294,10 +303,11 @@ av_read_frame()
 | 函数 | 作用 |
 | --- | --- |
 | `recorder_create()` | 保存配置和 codecpar，创建录像器 |
-| `open_segment()` | 创建新的 MP4 输出上下文和输出文件 |
-| `close_segment()` | 写 trailer、关闭文件、释放输出上下文 |
+| `open_segment()` | 创建新的 MP4 输出上下文和输出文件，并把段内时间基准标记为无效 |
+| `close_segment()` | 写 trailer、关闭文件、释放输出上下文，回到等关键帧状态并把段的时间基准标记为无效 |
 | `cleanup_disk()` | 空间不足时按文件名删除旧 MP4 |
-| `recorder_write_packet()` | 写入一帧 H.264 packet，按关键帧和时间切段 |
+| `recorder_write_packet()` | 写入一个 H.264 packet；等关键帧时丢非关键帧，首个有效时间戳建立段起点，起点和本包时间戳均有效且到期时在关键帧处切段 |
+| `recorder_input_session_end()` | 输入会话结束时封口当前段并回到等关键帧状态；录像器对象保留，重连后第一个关键帧开新文件 |
 | `recorder_get_status()` | 返回当前段、码率、录像状态 |
 | `recorder_set_segment_seconds()` | 更新下一段生效的分段时长 |
 
@@ -307,6 +317,9 @@ av_read_frame()
 - 切段也在关键帧处进行。
 - 输出 MP4 设置 `+frag_keyframe+empty_moov+default_base_moof`。
 - 写入时使用 `av_packet_rescale_ts()` 做时间基转换。
+- 时间戳以值加有效标志传入（`ts`、`ts_valid`）：段内第一个带有效时间戳的包建立 `seg_start_ts`，无有效时间戳的包可写入但不参与段龄判断。
+- 断流封口只由取包失败且 `g_running` 的出口触发（`stream_receiver.c` 中 `if (read_failed && g_running)`）；录像连续写失败超过 20 次而 `break` 的出口当前不会调用 `recorder_input_session_end()`，重连后仍可能沿用未封口旧段。
+- `recorder_get_status()` 读取 `ofmt`、`header_written`、`cur_path` 时持 `mtx`，但开段、关段的写侧未整体加锁，状态快照不保证同一时刻一致。
 
 ### 5.4 JPEG 抽帧模块 frame_grabber
 
@@ -328,7 +341,7 @@ av_read_frame()
 | --- | --- |
 | `frame_grabber_init()` | 根据源流 codecpar 打开解码器、MJPEG 编码器和 swscale |
 | `frame_grabber_feed()` | 输入 H.264 AVPacket，内部解码并按帧率节流 |
-| `emit_jpeg_from_frame()` | 缩放并编码 JPEG，更新最新帧缓存 |
+| `emit_jpeg_from_frame()` | 缩放并编码 JPEG（帧时间戳用模块自增序号 `g_next_jpeg_pts`），更新最新帧缓存 |
 | `frame_grabber_get_jpeg()` | 线程安全地复制最新 JPEG 给调用方 |
 | `frame_grabber_set_target_fps()` | 热更新 JPEG 产出帧率 |
 
@@ -337,6 +350,7 @@ av_read_frame()
 - 不保存帧队列，只保存最新帧，降低内存压力。
 - Web 和 AI 都消费同一份最新 JPEG 缓存。
 - 通过 mutex 保护 JPEG 缓存，调用方拿到的是独立拷贝，需要释放。
+- 送给 MJPEG 编码器的帧时间戳使用模块自维护的递增序号 `g_next_jpeg_pts`，不沿用源视频帧时间戳，避免断流重连后时间戳回退被编码器以 `Invalid pts` 拒收、预览一直停在旧缓存帧。
 
 ### 5.5 云端 AI 模块 cloud_ai
 
@@ -663,10 +677,16 @@ typedef struct {
 
 ```c
 recorder_t *recorder_create(const recorder_cfg_t *cfg, AVCodecParameters *stream_codecpar);
-int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts);
-int recorder_get_status(const recorder_t *r, recorder_status_t *st);
 void recorder_destroy(recorder_t *r);
+int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts, int ts_valid);
+void recorder_input_session_end(recorder_t *r);
+int recorder_get_status(const recorder_t *r, recorder_status_t *st);
+void recorder_set_segment_seconds(recorder_t *r, int seconds);
 ```
+
+`recorder_write_packet()` 的 `ts` 是该包换算成秒的时间戳，只用来判断段是否到期；`ts_valid` 为 0 表示没有可用时间戳，`ts` 的值没有意义且不参与段龄判断。`is_key` 非 0 表示关键帧。返回 0 表示已写入或按规则丢弃了等关键帧期间的非关键帧，返回 -1 表示这一包没写进去；`pkt` 只读，所有权不变。
+
+`recorder_input_session_end()` 在断流后重连前调用，封口当前段并保留录像器对象；没有打开的段时直接返回，重复调用安全。
 
 核心输入是源流 `AVPacket`，核心输出是 MP4 录像段。
 
@@ -676,6 +696,7 @@ void recorder_destroy(recorder_t *r);
 int frame_grabber_init(const frame_grabber_cfg_t *cfg, AVCodecParameters *codecpar);
 int frame_grabber_feed(AVPacket *pkt);
 int frame_grabber_get_jpeg(uint8_t **out_data);
+void frame_grabber_set_target_fps(int fps);
 void frame_grabber_deinit(void);
 ```
 

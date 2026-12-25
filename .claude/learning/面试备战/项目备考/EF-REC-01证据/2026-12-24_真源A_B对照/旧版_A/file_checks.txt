@@ -1,0 +1,45 @@
+### 0) 段文件 md5 (2026-12-24 16:54:18)
+91446816d5030b007420d7bc143c2e41  ./rec_20261224_164806_00.mp4
+7dd43be58390906e4b1cfd62c2089597  ./rec_20261224_164950_01.mp4
+
+### 1) 段文件清单 (2026-12-24 16:54:18)
+total 4720
+-rw------- 1 root root 3418051 2026-12-24 16:49:50.360001302 +0800 rec_20261224_164806_00.mp4
+-rw------- 1 root root 1409378 2026-12-24 16:54:10.990001333 +0800 rec_20261224_164950_01.mp4
+
+### 2) 每段包数与封装时长（ffmpeg -c copy -f null，不解码）
+rec_20261224_164806_00.mp4  rc=0  frame=353  out_time=00:01:29.935522  size=3418051
+rec_20261224_164950_01.mp4  rc=0  frame=176  out_time=00:00:46.942600  size=1409378
+
+### 3) 完整解码 rec_20261224_164806_00.mp4
+ffmpeg 退出码 0
+解码帧数: frame=293
+解码时长(媒体时间): out_time=00:01:30.000000
+警告/错误行数: 29
+/root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164806_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0xdb8e20] cabac decode of qscale diff failed at 14 27
+[h264 @ 0xdb8e20] error while decoding MB 14 27, bytestream 3327
+[h264 @ 0xdb8e20] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0xdb8e20] error while decoding MB 0 13, bytestream 3847
+/root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164806_00.mp4: corrupt decoded frame in stream 0
+[h264 @ 0xdb8e20] cabac decode of qscale diff failed at 102 67
+第一帧存图: 19581 bytes
+
+### 3) 完整解码 rec_20261224_164950_01.mp4
+ffmpeg 退出码 0
+解码帧数: frame=131
+解码时长(媒体时间): out_time=00:00:43.250000
+警告/错误行数: 20
+[h264 @ 0x65f1b0] left block unavailable for requested intra mode
+[h264 @ 0x65f1b0] error while decoding MB 0 4, bytestream 3456
+[h264 @ 0x6839a0] left block unavailable for requested intra mode
+[h264 @ 0x6839a0] error while decoding MB 0 4, bytestream 3456
+/root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0x6839a0] error while decoding MB 14 2, bytestream -23
+/root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4: corrupt decoded frame in stream 0
+第一帧存图: 6359 bytes
+
+### 4) 网关进程是否已退出、录像目录里还有没有被打开的文件
+(进程列表结束)

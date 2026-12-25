@@ -1,0 +1,26 @@
+### 1) 段文件清单 (2026-12-24 14:01:22)
+total 25840
+-rw------- 1 root root   248824 2026-12-24 13:54:09.550000046 +0800 rec_20261224_135407_00.mp4
+-rw------- 1 root root 15713591 2026-12-24 13:56:20.660000061 +0800 rec_20261224_135409_01.mp4
+-rw------- 1 root root 10490959 2026-12-24 14:00:24.360000090 +0800 rec_20261224_135620_02.mp4
+
+### 2) 每段帧数（ffmpeg -c copy -f null，不解码）
+rec_20261224_135407_00.mp4  frame=   15  248824 bytes
+rec_20261224_135409_01.mp4  frame=  900  15713591 bytes
+rec_20261224_135620_02.mp4  frame=  555  10490959 bytes
+
+### 3) 完整解码 rec_20261224_135620_02.mp4
+ffmpeg 退出码 0
+解码帧数: frame=555
+解码时长(媒体时间): out_time=00:00:35.600000
+警告/错误行数: 6
+Invalid UE golomb code
+[h264 @ 0x5b6da0] cbp too large (3199971767) at 92 46
+[h264 @ 0x5b6da0] error while decoding MB 92 46
+/root/edgefusion/gateway/recordings_testsrc/rec_20261224_135620_02.mp4: corrupt decoded frame in stream 0
+[null @ 0x595ea0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 533 >= 533
+    Last message repeated 20 times
+第一帧存图: 17426 bytes
+
+### 网关进程是否已退出、录像目录里还有没有被打开的文件
+(进程列表结束)

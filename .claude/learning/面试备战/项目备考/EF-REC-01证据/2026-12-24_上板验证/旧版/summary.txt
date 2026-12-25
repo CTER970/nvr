@@ -1,0 +1,95 @@
+== 事件（开机秒 / 墙钟）
+  1936.36   13:54:02  start label=old binary_md5=5e1496ab98a90f212da3e8ae96a8b8d8
+  1938.12   13:54:04  source_ready pid=723
+  1938.23   13:54:04  gateway_start pid=740
+  2075.10   13:56:21  segment_open_observed name=rec_20261224_135620_02.mp4  closed_before=2
+  2105.33   13:56:51  mid_segment_reached closed=2 open=rec_20261224_135620_02.mp4  open_age_s=30
+  2105.47   13:56:51  stop_source pid=723 is_test_src=yes
+  2165.65   13:57:52  source_stopped_60s_passed src_alive=no
+  2167.45   13:57:53  source_ready_again pid=3759
+  2317.57   14:00:24  gateway_stop pid=740 open_fds_at_stop=1
+  2318.18   14:00:24  gateway_gone alive=no
+  2320.26   14:00:26  stop_source_final pid=3759
+  2321.43   14:00:27  end
+采样行数 378（每秒一行）
+
+== 停源那一刻（开机秒 2105.47）网关正开着的段: rec_20261224_135620_02.mp4
+
+== 状态采样里发生变化的那几秒（开机秒 / 墙钟 / 连接 / 录制 / 当前段 / 正开着的段）
+    1941.67 13:54:08  connected=True  recording=True  cur=rec_20261224_135407_00.mp4  open=[rec_20261224_135407_00.mp4]
+    1943.67 13:54:10  connected=True  recording=True  cur=rec_20261224_135409_01.mp4  open=[rec_20261224_135409_01.mp4]
+    2074.67 13:56:21  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2145.67 13:57:32  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2171.67 13:57:58  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2173.67 13:58:00  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2178.67 13:58:05  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2180.67 13:58:07  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2185.67 13:58:12  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2188.67 13:58:15  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2193.67 13:58:20  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2195.67 13:58:22  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2200.67 13:58:27  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2202.67 13:58:29  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2207.67 13:58:34  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2209.67 13:58:36  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2214.67 13:58:41  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2216.66 13:58:43  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2221.67 13:58:48  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2223.67 13:58:50  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2228.67 13:58:55  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2231.67 13:58:58  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2235.68 13:59:02  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2238.67 13:59:05  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2243.67 13:59:10  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2245.67 13:59:12  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2250.67 13:59:17  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2252.67 13:59:19  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2257.67 13:59:24  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2259.67 13:59:26  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2264.67 13:59:31  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2266.67 13:59:33  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2271.67 13:59:38  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2274.67 13:59:41  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2279.67 13:59:46  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2281.67 13:59:48  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2286.67 13:59:53  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2288.67 13:59:55  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2293.67 14:00:00  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2295.67 14:00:02  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2300.67 14:00:07  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2302.67 14:00:09  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2307.67 14:00:14  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2310.67 14:00:17  connected=False recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2314.67 14:00:21  connected=True  recording=True  cur=rec_20261224_135620_02.mp4  open=[rec_20261224_135620_02.mp4]
+    2317.67 14:00:24  connected=      recording=      cur=  open=[rec_20261224_135620_02.mp4]
+    2318.67 14:00:25  connected=      recording=      cur=  open=[]
+    2318.67 14:00:25  （最后一行）connected= recording= cur=  open=[]
+
+== 网关确认断流: 停源后 40.2 秒（开机秒 2145.67，墙钟 13:57:32）第一次采到 connected=false
+   此刻 recording=True，正开着的段=[rec_20261224_135620_02.mp4]
+   旧段 rec_20261224_135620_02.mp4: 确认断流后仍被网关打开的时长 172 秒（到 2317.67 或采样结束），期间大小从 9131964 长到 10432891，最后一次变大的时刻 2317.67
+
+== 恢复: 源重新就绪（开机秒 2167.45）后 4.2 秒重新连上
+   源就绪后没有出现新的段文件
+   重新连上那一刻 recording=True cur=rec_20261224_135620_02.mp4
+
+== 预览快照（内容变了才记为一次新图）
+   停源前最后一张新图: 开机秒 2104.67；停源前共 164 张新图
+   网关重新连上（开机秒 2171.67）之后: 新图 1 张，第一张在连上后 0.0 秒（846a3588f90d）
+   连续「内容和上一秒相同」的最长一段: 145 秒；采样最后连续相同: 0 秒
+   取不到快照的采样行数: 2
+
+== 网关日志 gateway.log（556 行）
+   写帧失败                               441
+   录像写错误过多→重连                         21
+   拉流失败（打不开流，含断流期间的重试）                7
+   休眠后重连                              22
+   av_read_frame 失败（网关确认断流）           1
+   新录像段                               3
+   输入会话结束、封口                          0
+   新录像段的时间: 2026-12-24 13:54:07 rec_20261224_135407_00.mp4; 2026-12-24 13:54:09 rec_20261224_135409_01.mp4; 2026-12-24 13:56:20 rec_20261224_135620_02.mp4
+   av_read_frame 失败的时间: 2026-12-24 13:57:31
+== 标准输出 stdout.log（661 行，FFmpeg 库自己的提示在这里）
+   Invalid pts（预览编码器拒收）               161
+   时间戳未设置（包没有时间戳）                     2
+   非单调递减的时间戳被封装器拒绝                    441

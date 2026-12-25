@@ -1,0 +1,23 @@
+{"ev": "precheck_ok", "pc_rel_s": 4.36, "pc_wall": "17:18:47.520", "board_df": "/dev/root       1.5G  686M  696M  50% /", "md5s": "fb126a3af0acffcf3fecf22adb123afa  /root/efrec01_truesrc/bin/edgefusion_gateway_cand | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway | 5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab | 7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf | ", "v821_sample_pid": 11591, "keeper_pid": "11584", "stream_buf": ""}
+{"ev": "config_diff_only_paths", "pc_rel_s": 5.235, "pc_wall": "17:18:48.399", "diff_lines": ["storage_dir = /root/efrec01_truesrc/runs/cand_A/recordings", "sqlite_db_path = /root/efrec01_truesrc/runs/cand_A/events.db", "log_file = /root/efrec01_truesrc/runs/cand_A/logs/gateway.log"]}
+{"ev": "gateway_started", "pc_rel_s": 16.172, "pc_wall": "17:18:59.345", "pid": "14987", "state": "ALIVE", "binary_md5": "fb126a3af0acffcf3fecf22adb123afa"}
+{"ev": "cold_segment_first_seen", "pc_rel_s": 31.672, "pc_wall": "17:19:14.831", "name": "rec_20261224_171908_00.mp4"}
+{"ev": "segment_closed_observed", "pc_rel_s": 131.328, "pc_wall": "17:20:54.495", "name": "rec_20261224_171908_00.mp4", "size": 4680472, "total_closed": 1, "open_segments": "rec_20261224_172049_01.mp4"}
+{"ev": "baseline_ok", "pc_rel_s": 156.453, "pc_wall": "17:21:19.613", "closed": "rec_20261224_171908_00.mp4", "open_seg": "rec_20261224_172049_01.mp4", "open_age_s": 25.1, "closed_sizes": {"rec_20261224_171908_00.mp4": 4680472}, "baseline_snap_new_samples": 71, "last_wall": "17:21:17.654"}
+{"ev": "A_stop_cmd_begin", "pc_rel_s": 157.391, "pc_wall": "17:21:20.554", "old_sample_pid": 11591, "board_uptime": 14372.98, "stop_window_s": 60}
+{"ev": "A_source_stopped_ack", "pc_rel_s": 161.407, "pc_wall": "17:21:24.572", "raw": "TARGET=11591 | AFTER= | PS_KEEPER | 14351.14 12334.90", "board_uptime": 14377.0}
+{"ev": "A_first_av_read_frame_observed", "pc_rel_s": 179.625, "pc_wall": "17:21:42.787", "line": "28:[2026-12-24 17:21:38] [WARN ] [stream_receiver.c:188] av_read_frame: End of file，准备重连", "observed_mono_rel": 179.047, "board_uptime": 14395.21, "during_window": true}
+{"ev": "A_stop_window_end_restore_cmd", "pc_rel_s": 225.328, "pc_wall": "17:22:28.496", "elapsed_from_stop_ack_s": 64.718, "elapsed_from_cmd_s": 67.937}
+{"ev": "restore_v821_source", "pc_rel_s": 227.547, "pc_wall": "17:22:30.708", "reason": "window_end", "result": "PID=13965"}
+{"ev": "A_new_sample_pid", "pc_rel_s": 227.688, "pc_wall": "17:22:30.857", "new_sample_pid": 13965, "old_sample_pid": 11591}
+{"ev": "T_ready_source_serving", "pc_rel_s": 228.313, "pc_wall": "17:22:31.477", "new_sample_pid": 13965, "old_sample_pid": 11591, "board_uptime": 14443.86, "dt_from_restore_cmd_s": 0.141}
+{"ev": "A_post_restore_observe_begin", "pc_rel_s": 228.313, "pc_wall": "17:22:31.477", "observe_s": 150}
+{"ev": "A_gw_reconnect_open_input", "pc_rel_s": 235.063, "pc_wall": "17:22:38.228", "line": "61:[2026-12-24 17:22:34] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps", "board_uptime": 14450.64}
+{"ev": "A_first_new_segment_after_restore", "pc_rel_s": 249.516, "pc_wall": "17:22:52.686", "name": "rec_20261224_172246_02.mp4", "log_line": "62:[2026-12-24 17:22:46] [INFO ] [recorder.c:127] 新录像段: /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4"}
+{"ev": "A_injection_summary_raw", "pc_rel_s": 387.141, "pc_wall": "17:25:10.304", "av_read_frame_count": 1, "first_av_read_frame": "28:[2026-12-24 17:21:38] [WARN ] [stream_receiver.c:188] av_read_frame: End of file，准备重连", "write_fail_lines": 0, "write_err_reconnect_lines": 0, "conn_fail_retry_lines": 15}
+{"ev": "gateway_open_mp4_fds_before_stop", "pc_rel_s": 388.0, "pc_wall": "17:25:11.168", "count": 1, "lines": ["l-wx------ 1 root root 64 Dec 24 17:19 10 -> /root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172449_03.mp4"]}
+{"ev": "gateway_sigint_sent", "pc_rel_s": 388.0, "pc_wall": "17:25:11.168", "pid": "14987"}
+{"ev": "gateway_stop_result", "pc_rel_s": 390.391, "pc_wall": "17:25:13.559", "state": "GONE", "dt_s": 2.39, "stage": "SIGINT_20s"}
+{"ev": "board_file_checks_begin", "pc_rel_s": 396.0, "pc_wall": "17:25:19.166", "full_decode_segments": ["rec_20261224_171908_00.mp4", "rec_20261224_172049_01.mp4", "rec_20261224_172246_02.mp4"]}
+{"ev": "board_file_checks_done", "pc_rel_s": 504.828, "pc_wall": "17:27:08.001"}
+{"ev": "pull_tar_begin", "pc_rel_s": 507.032, "pc_wall": "17:27:10.193"}

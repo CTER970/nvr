@@ -1,0 +1,23 @@
+
+root@(none):/# 
+##### CMD: wifi -i
+wifi -i
+root@(none):/# WINF: -------------------------------------
+WINF: * support mode:(sta | ap | --- | ---)
+WINF: * current mode:(sta & -- & --- & ---)
+WINF: * sta state: NET_CONNECTED
+WWAR: wifi unspport mode function
+WINF: * xrlink version:
+WINF: -------------------------------------
+
+##### CMD:  ifconfig wlan0
+ifconfig wlan0
+wlan0     Link encap:Ethernet  HWaddr 38:2A:8C:0F:4F:6A  
+          inet addr:192.168.50.20  Bcast:192.168.50.255  Mask:255.255.255.0
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:35576 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:95699 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:2407845 (2.2 MiB)  TX bytes:135728095 (129.4 MiB)
+
+root@(none):/# 

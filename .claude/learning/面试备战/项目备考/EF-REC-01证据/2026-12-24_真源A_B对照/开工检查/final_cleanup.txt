@@ -1,0 +1,35 @@
+=== BEFORE: list test harness tree ===
+drwx------ 6 root root   4096 Dec 24 16:45 /root/efrec01_truesrc
+drwx------ 2 root root   4096 Dec 24 16:42 /root/efrec01_truesrc/bin
+-rwxr-xr-x 1 root root 367640 Dec 24 14:02 /root/efrec01_truesrc/bin/edgefusion_gateway_cand
+-rwxr-xr-x 1 root root 366652 Dec 18 21:22 /root/efrec01_truesrc/bin/edgefusion_gateway_old
+drwx------ 2 root root   4096 Dec 24 16:42 /root/efrec01_truesrc/logs
+drwx------ 2 root root   4096 Dec 24 17:36 /root/efrec01_truesrc/runs
+drwx------ 2 root root   4096 Dec 24 16:46 /root/efrec01_truesrc/scripts
+-rw------- 1 root root   2424 Dec 24 17:34 /root/efrec01_truesrc/scripts/truesrc_check.sh
+-rwx------ 1 root root   3858 Dec 24 17:27 /root/efrec01_truesrc/scripts/truesrc_sample.py
+=== check runs empty ===
+=== AFTER: test harness exists? ===
+/root/efrec01_truesrc:
+total 12
+drwx------  3 root root 4096 Dec 24 17:36 .
+drwx------ 10 root root 4096 Dec 24 16:42 ..
+drwx------  2 root root 4096 Dec 24 16:42 logs
+
+/root/efrec01_truesrc/logs:
+total 8
+drwx------ 2 root root 4096 Dec 24 16:42 .
+drwx------ 3 root root 4096 Dec 24 17:36 ..
+=== keeper & sample_rtsp on board side unchanged ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       1.5G  686M  697M  50% /
+total 64
+drwxrwxr-x  4 book book  4096 Dec 24 03:37 .
+drwxr-xr-x 42 book book  4096 Dec 24 03:37 ..
+drwxrwxr-x  8 book book  4096 Dec 24 03:39 edgefusion_gateway
+drwxrwxr-x  7 book book  4096 Dec 24 03:37 edgefusion_vision
+-rw-rw-r--  1 book book   144 Dec 24 03:37 .gitignore
+-rw-rw-r--  1 book book  1064 Dec 24 03:37 LICENSE
+-rw-rw-r--  1 book book 25618 Dec 24 03:37 PROJECT_INTRO.md
+-rw-rw-r--  1 book book  9877 Dec 24 03:37 README.md
+-rw-r--r-- 1 book book 366652 Dec 24 03:40 /tmp/old_board.bin

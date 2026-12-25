@@ -1,0 +1,4 @@
+rec_20261224_171023_00.mp4 size=4073335 timescale=90000 mdhd_s=0.0 stts_s=69.9887 samples=370 keys=6 first_key=True fps=5.287
+rec_20261224_171147_01.mp4 size=2598553 timescale=90000 mdhd_s=0.0 stts_s=189.9693 samples=315 keys=1 first_key=True fps=1.658
+rec_20261224_171442_02.mp4 size=3291983 timescale=90000 mdhd_s=0.0 stts_s=75.6878 samples=314 keys=4 first_key=True fps=4.149
+rec_20261224_171604_03.mp4 size=671287 timescale=90000 mdhd_s=0.0 stts_s=13.4978 samples=73 keys=1 first_key=True fps=5.408

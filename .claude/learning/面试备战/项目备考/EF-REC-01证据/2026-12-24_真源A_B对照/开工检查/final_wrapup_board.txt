@@ -1,0 +1,37 @@
+=== 1. test gateway/proc leftovers ===
+(end proc grep)
+=== 2. ports 8080 (0x1F90) and gateway listening ===
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 0100007F:13AD 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13562 1 887f1140 100 0 0 10 0                             
+   1: 00000000:04D2 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13877 1 887f2280 100 0 0 10 0                             
+   2: 0100007F:0035 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13844 1 887f1cc0 100 0 0 10 0                             
+   3: 0132A8C0:0035 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13842 1 887f1700 100 0 0 10 0                             
+   4: 00000000:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13482 1 887f0b80 100 0 0 10 0                             
+   5: 00000000:075B 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 13191 1 887f05c0 100 0 0 10 0                             
+=== 3. current deployed binary/config md5 ===
+fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway
+7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf
+5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab
+=== 4. history MP4 md5 ===
+53842d8fb0c18e41130ddd91b56f9c37  /root/edgefusion/gateway/recordings/rec_20261218_212321_00.mp4
+2019c9b9e4c143e808a8b34cce09c0bd  /root/edgefusion/gateway/recordings/rec_20261218_212439_01.mp4
+c60d6b224078d1d92e023f7907f1123d  /root/edgefusion/gateway/recordings/rec_20261219_141009_00.mp4
+2162825804badff5cb2614af09079a61  /root/edgefusion/gateway/recordings/rec_20261219_141156_01.mp4
+=== 5. disk & root runs ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       1.5G  686M  696M  50% /
+/dev/root       1.5G  686M  696M  50% /
+total 8
+drwx------ 2 root root 4096 Dec 24 17:36 .
+drwx------ 6 root root 4096 Dec 24 16:45 ..
+=== 6. date & ping V821 ===
+2026-12-24 17:36:33
+PING 192.168.50.20 (192.168.50.20): 56 data bytes
+64 bytes from 192.168.50.20: seq=0 ttl=64 time=40.589 ms
+64 bytes from 192.168.50.20: seq=1 ttl=64 time=62.762 ms
+64 bytes from 192.168.50.20: seq=2 ttl=64 time=86.146 ms
+
+--- 192.168.50.20 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 40.589/63.165/86.146 ms
+=== 7. V821 sample_rtsp from board /proc? (via 8554 connect check) ===

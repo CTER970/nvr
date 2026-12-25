@@ -1,0 +1,19 @@
+
+root@(none):/# 
+##### CMD: echo PREFLIGHT_SER
+echo PREFLIGHT_SER
+PREFLIGHT_SER
+root@(none):/# 
+##### CMD:  pidof sample_rtsp
+pidof sample_rtsp
+275
+root@(none):/# 
+##### CMD:  wifi -i
+wifi -i
+root@(none):/# WINF: -------------------------------------
+WINF: * support mode:(sta | ap | --- | ---)
+WINF: * current mode:(sta & -- & --- & ---)
+WINF: * sta state: NET_CONNECTED
+WWAR: wifi unspport mode function
+WINF: * xrlink version:
+WINF: -------------------------------------

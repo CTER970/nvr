@@ -1,0 +1,5 @@
+5e1496ab98a90f212da3e8ae96a8b8d8  /tmp/old_board.bin
+99ca3fdf26cf8059cc79ebd21f3047d1  /home/book/oldcheck_efrec01/edgefusion_gateway/build/edgefusion_gateway
+.text df898233ac5880595dc28bcf37e9415d df898233ac5880595dc28bcf37e9415d
+.rodata 3f0a0c0a5fff2aa0975287b19eda2dca 3f0a0c0a5fff2aa0975287b19eda2dca
+.data 86b19ba9c8fa44cc0bc0cca8ee90ef81 86b19ba9c8fa44cc0bc0cca8ee90ef81

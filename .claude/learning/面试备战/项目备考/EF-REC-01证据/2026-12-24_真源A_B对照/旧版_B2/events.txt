@@ -1,0 +1,37 @@
+17:10:02.739 (+3.500s) precheck_ok board_df=/dev/root       1.5G  686M  696M  50% / md5s=5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gate v821_sample_pid=11591 keeper_pid=11584 stream_buf=
+17:10:03.327 (+4.079s) config_diff_only_paths diff_lines=['storage_dir = /root/efrec01_truesrc/runs/old_B2/recordings', 'sqlite_db_path = /root/efrec01_truesrc/runs/old_B2/events.db', 'log_file = /
+17:10:12.490 (+13.250s) gateway_started pid=13463 state=ALIVE binary_md5=5e1496ab98a90f212da3e8ae96a8b8d8
+17:10:31.898 (+32.657s) cold_segment_first_seen name=rec_20261224_171023_00.mp4
+17:11:55.286 (+116.047s) segment_closed_observed name=rec_20261224_171023_00.mp4 size=4073335 total_closed=1 open_segments=rec_20261224_171147_01.mp4
+17:12:21.180 (+141.938s) baseline_ok closed=rec_20261224_171023_00.mp4 open_seg=rec_20261224_171147_01.mp4 open_age_s=25.9 closed_sizes={'rec_20261224_171023_00.mp4': 4073335} baseline_snap_new_samples=68 last_wall=17:12:18.970
+17:12:24.328 (+145.079s) B_preflight_channels sample_pid_pre=11591 keeper_pid=11584 serial_ok=True sta_pre=NET_CONNECTED
+17:12:25.206 (+145.969s) B_wifi_disconnect_cmd sample_pid_pre=11591 board_uptime=13837.63
+17:12:33.471 (+154.219s) B_disconnect_poll sta=DISCONNECTED ping_ok=False
+17:12:33.471 (+154.219s) B_wifi_disconnected_confirmed method=wifi -a disable; wifi -d dt_from_cmd_s=9.14
+17:12:45.997 (+166.750s) B_outage_tick remain_s=48.4 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:12:58.258 (+179.016s) B_outage_tick remain_s=36.2 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:13:09.497 (+190.250s) B_outage_tick remain_s=24.5 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:13:20.717 (+201.469s) B_outage_tick remain_s=13.3 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:13:31.971 (+212.735s) B_outage_tick remain_s=2.1 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:13:43.133 (+223.891s) B_outage_tick remain_s=-9.1 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:13:43.133 (+223.891s) B_wifi_restore_cmd window_actual_s=69.672 sample_pid_before_restore=11591
+17:13:43.264 (+224.016s) restore_v821_wifi_c reason=primary result=WIFI_C_RC=0
+17:13:47.926 (+228.688s) B_sta_state_connected dt_from_restore_s=4.67
+17:13:48.571 (+229.329s) B_ping_ok_from_imx6ull dt_from_restore_s=5.31
+17:13:48.572 (+229.329s) T_ready_wifi_and_rtsp_ok sample_pid_after=11591 sample_pid_before=11591 same_sample_process=True dt_from_restore_s=5.313 dt_from_disconnect_s=75.11
+17:13:48.572 (+229.329s) B_post_observe_begin observe_s=150 source_recovered=True
+17:13:54.675 (+235.438s) B_post_observe_tick remain_s=144.4 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:14:20.139 (+260.891s) B_post_observe_tick remain_s=119.0 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:14:47.569 (+288.329s) B_post_observe_tick remain_s=92.0 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:14:49.329 (+290.079s) B_first_new_segment_after_recovery name=rec_20261224_171442_02.mp4 log_line=28:[2026-12-24 17:14:42] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4
+17:15:10.289 (+311.047s) B_post_observe_tick remain_s=69.2 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:15:33.269 (+334.032s) B_post_observe_tick remain_s=46.2 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:15:55.450 (+356.204s) B_post_observe_tick remain_s=24.1 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:16:17.777 (+378.532s) B_post_observe_tick remain_s=1.6 av_read_frame_count=0 tcp_8554=['00000000:216A->00000000:0000:LISTEN', '0132A8C0:80AE->1432A8C0:216A:ESTABLISHED']
+17:16:21.951 (+382.704s) B_injection_summary_raw av_read_frame_count=0 first_av_read_frame=NONE write_fail_lines=0 write_err_reconnect_lines=0 sample_pid_pre=11591 sample_pid_end=11591
+17:16:22.918 (+383.672s) gateway_open_mp4_fds_before_stop count=1 lines=['l-wx------ 1 root root 64 Dec 24 17:11 7 -> /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171604_03.mp4']
+17:16:22.920 (+383.672s) gateway_sigint_sent pid=13463
+17:16:26.493 (+387.250s) gateway_stop_result state=GONE dt_s=3.58 stage=SIGINT_20s
+17:16:32.183 (+392.938s) board_file_checks_begin full_decode_segments=['rec_20261224_171023_00.mp4', 'rec_20261224_171147_01.mp4', 'rec_20261224_171442_02.mp4']
+17:18:05.513 (+486.266s) board_file_checks_done 
+17:18:08.279 (+489.032s) pull_tar_begin 

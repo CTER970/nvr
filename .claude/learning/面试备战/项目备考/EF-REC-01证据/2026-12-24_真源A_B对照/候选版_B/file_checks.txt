@@ -1,0 +1,66 @@
+### 0) 段文件 md5 (2026-12-24 17:34:35)
+3f309678e41dd4626f10e2a2ef7864b1  ./rec_20261224_172806_00.mp4
+87a0df36f8a7715b96a9399d0aa46331  ./rec_20261224_172957_01.mp4
+b32ca3003657eee203e1dac8c614285d  ./rec_20261224_173207_02.mp4
+70091b89c6ff8f5aaba1c616630d2213  ./rec_20261224_173329_03.mp4
+
+### 1) 段文件清单 (2026-12-24 17:34:35)
+total 8212
+-rw------- 1 root root 2893669 2026-12-24 17:29:57.950001589 +0800 rec_20261224_172806_00.mp4
+-rw------- 1 root root 1255636 2026-12-24 17:32:07.060001605 +0800 rec_20261224_172957_01.mp4
+-rw------- 1 root root 2757132 2026-12-24 17:33:29.910001615 +0800 rec_20261224_173207_02.mp4
+-rw------- 1 root root 1494339 2026-12-24 17:34:27.680001621 +0800 rec_20261224_173329_03.mp4
+
+### 2) 每段包数与封装时长（ffmpeg -c copy -f null，不解码）
+rec_20261224_172806_00.mp4  rc=0  frame=336  out_time=00:01:47.782622  size=2893669
+rec_20261224_172957_01.mp4  rc=0  frame=127  out_time=00:02:14.928222  size=1255636
+rec_20261224_173207_02.mp4  rc=0  frame=302  out_time=00:01:09.938711  size=2757132
+rec_20261224_173329_03.mp4  rc=0  frame=182  out_time=00:00:53.491400  size=1494339
+
+### 3) 完整解码 rec_20261224_172806_00.mp4
+ffmpeg 退出码 0
+解码帧数: frame=258
+解码时长(媒体时间): out_time=00:01:47.850000
+警告/错误行数: 18
+[h264 @ 0xd23c80] left block unavailable for requested intra mode
+[h264 @ 0xd23c80] error while decoding MB 0 6, bytestream 1851
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172806_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 2 times
+[h264 @ 0xd23c80] top block unavailable for requested intra mode
+[h264 @ 0xd23c80] error while decoding MB 117 0, bytestream 6091
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172806_00.mp4: corrupt decoded frame in stream 0
+[h264 @ 0xd23c80] error while decoding MB 116 67, bytestream -5
+第一帧存图: 20673 bytes
+
+### 3) 完整解码 rec_20261224_172957_01.mp4
+ffmpeg 退出码 0
+解码帧数: frame=106
+解码时长(媒体时间): out_time=00:00:41.000000
+警告/错误行数: 18
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172957_01.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x4a6350] top block unavailable for requested intra mode -1
+[h264 @ 0x4a6350] error while decoding MB 119 0, bytestream 7755
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172957_01.mp4: corrupt decoded frame in stream 0
+    Last message repeated 2 times
+[h264 @ 0x4a6350] left block unavailable for requested intra mode
+[h264 @ 0x4a6350] error while decoding MB 0 28, bytestream 6339
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_172957_01.mp4: corrupt decoded frame in stream 0
+第一帧存图: 5686 bytes
+
+### 3) 完整解码 rec_20261224_173207_02.mp4
+ffmpeg 退出码 0
+解码帧数: frame=208
+解码时长(媒体时间): out_time=00:01:10.000000
+警告/错误行数: 14
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173207_02.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x1f6fcb0] error while decoding MB 111 64, bytestream -5
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173207_02.mp4: corrupt decoded frame in stream 0
+    Last message repeated 9 times
+[h264 @ 0x1f6fcb0] error while decoding MB 117 6, bytestream -9
+/root/efrec01_truesrc/runs/cand_B/recordings/rec_20261224_173207_02.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0x1f6fcb0] Invalid NAL unit 8, skipping.
+第一帧存图: 20982 bytes
+
+### 4) 网关进程是否已退出、录像目录里还有没有被打开的文件
+(进程列表结束)

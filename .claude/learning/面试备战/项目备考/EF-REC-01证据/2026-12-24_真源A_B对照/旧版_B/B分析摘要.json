@@ -1,0 +1,83 @@
+{
+  "label": "old_B",
+  "ver": "old",
+  "sample_pid_pre_b": 11591,
+  "sample_pid_end_b": 11591,
+  "sample_pid_same": true,
+  "b_disconnect_method": "wifi -a disable; wifi -d",
+  "times_pc": {
+    "disconnect_confirmed": "16:58:47.459",
+    "restore_cmd": "16:59:51.761",
+    "t_ready_source_ok": null,
+    "post_observe_begin": "17:01:19.389",
+    "sigint_sent": "17:02:32.370"
+  },
+  "outage_60s_stats": {
+    "window_s": 64.3,
+    "first_wall": "16:58:47.878",
+    "last_wall": "16:59:50.879",
+    "rows": 64,
+    "gw_alive_rows": 64,
+    "recording_true_rows": 64,
+    "connected_true_rows": 64,
+    "snap_new_rows": 7,
+    "distinct_snap_md5": 7,
+    "max_consecutive_unchanged_rows": 56,
+    "cur_segment_counts": {
+      "rec_20261224_165802_01.mp4": 64
+    },
+    "open_fds_nonempty_rows": 64
+  },
+  "post_ready_stats": {
+    "window_s": 73.0,
+    "first_wall": "17:01:19.879",
+    "last_wall": "17:02:31.878",
+    "rows": 73,
+    "gw_alive_rows": 73,
+    "recording_true_rows": 72,
+    "connected_true_rows": 72,
+    "snap_new_rows": 0,
+    "distinct_snap_md5": 1,
+    "max_consecutive_unchanged_rows": 71,
+    "cur_segment_counts": {
+      "rec_20261224_165802_01.mp4": 72,
+      "": 1
+    },
+    "open_fds_nonempty_rows": 73
+  },
+  "counts": {
+    "视频流_open_input": 1,
+    "视频流行": [
+      "[2026-12-24 16:56:38] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+    ],
+    "av_read_frame": 0,
+    "av_read_frame_lines": [],
+    "写帧失败": 0,
+    "写帧失败_first_last": null,
+    "写错重连": 0,
+    "写错重连_lines": [],
+    "连接失败相关": 0,
+    "连接失败相关_lines": [],
+    "输入会话结束": 0,
+    "新录像段": 2,
+    "新录像段_lines": [
+      "[2026-12-24 16:56:46] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165646_00.mp4",
+      "[2026-12-24 16:58:02] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4"
+    ],
+    "DTS非递增_stderr": 0,
+    "DTS非递增_首末": null,
+    "Invalid_pts_stderr": 0,
+    "Invalid_pts_lines": []
+  },
+  "gateway_stop_stages": [
+    {
+      "ev": "gateway_stop_result",
+      "pc_rel_s": 399.094,
+      "pc_wall": "17:02:58.834",
+      "state": "STILL",
+      "dt_s": 26.47
+    }
+  ],
+  "error_text": null,
+  "pull_and_cleanup_verified": null
+}

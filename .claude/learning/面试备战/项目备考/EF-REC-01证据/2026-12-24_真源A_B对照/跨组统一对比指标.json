@@ -1,0 +1,1381 @@
+{
+  "旧版_A": {
+    "label": "old_A",
+    "ver": "old",
+    "group": "A",
+    "meta": {
+      "binary_md5": null,
+      "error_text": null
+    },
+    "gw_pid": "10613",
+    "src_pids_A": {
+      "before": null,
+      "new": null
+    },
+    "baseline_ok_pc": "16:50:21.488",
+    "inject_cmd_pc": "16:50:22.431",
+    "source_stopped_ack_pc": "16:50:26.466",
+    "sigint_pc": "16:54:10.829",
+    "stop_result": [
+      {
+        "ev": "gateway_stop_result",
+        "pc_rel_s": 388.219,
+        "pc_wall": "16:54:13.083",
+        "state": "GONE",
+        "dt_s": 2.27
+      }
+    ],
+    "open_input_success_wall": [
+      "16:47:59",
+      "16:51:35",
+      "16:51:45",
+      "16:51:55",
+      "16:52:05",
+      "16:52:15",
+      "16:52:25",
+      "16:52:35",
+      "16:52:45",
+      "16:52:55",
+      "16:53:05",
+      "16:53:15",
+      "16:53:25",
+      "16:53:35",
+      "16:53:45",
+      "16:53:55",
+      "16:54:05"
+    ],
+    "windows": {
+      "baseline_30s_before_ok": {
+        "window_s": 30.0,
+        "first_wall": "16:49:52.131",
+        "last_wall": "16:50:21.131",
+        "rows_total_incl_dead": 30,
+        "gw_alive_rows": 30,
+        "recording_true_rows": 30,
+        "connected_true_rows": 30,
+        "snap_new_1_rows": 18,
+        "distinct_snap_md5": 19,
+        "max_consecutive_unchanged_rows": 4,
+        "longest_unchanged_span_walls": [
+          "16:50:18.131",
+          "16:50:21.131"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_164950_01.mp4": 30
+        }
+      },
+      "A_outage_ack_to_ready": {
+        "window_s": 65.849,
+        "first_wall": "16:50:27.131",
+        "last_wall": "16:51:32.132",
+        "rows_total_incl_dead": 66,
+        "gw_alive_rows": 66,
+        "recording_true_rows": 66,
+        "connected_true_rows": 5,
+        "snap_new_1_rows": 3,
+        "distinct_snap_md5": 3,
+        "max_consecutive_unchanged_rows": 63,
+        "longest_unchanged_span_walls": [
+          "16:50:30.131",
+          "16:51:32.132"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_164950_01.mp4": 66
+        }
+      },
+      "A_strict_reconnect_open_to_sigint": {
+        "window_s": 155.829,
+        "first_wall": "16:51:35.132",
+        "last_wall": "16:54:10.131",
+        "rows_total_incl_dead": 156,
+        "gw_alive_rows": 156,
+        "recording_true_rows": 156,
+        "connected_true_rows": 22,
+        "snap_new_1_rows": 0,
+        "distinct_snap_md5": 1,
+        "max_consecutive_unchanged_rows": 156,
+        "longest_unchanged_span_walls": [
+          "16:51:35.132",
+          "16:54:10.131"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_164950_01.mp4": 156
+        }
+      }
+    },
+    "interrupted_segment": "rec_20261224_164950_01.mp4",
+    "interrupted_seg_size_min_max_last5_before_sigint": [
+      646366,
+      875861,
+      [
+        [
+          "16:54:05.131",
+          875861
+        ],
+        [
+          "16:54:06.131",
+          875861
+        ],
+        [
+          "16:54:07.131",
+          875861
+        ],
+        [
+          "16:54:08.131",
+          875861
+        ],
+        [
+          "16:54:09.131",
+          875861
+        ]
+      ]
+    ],
+    "segments": [
+      {
+        "file": "rec_20261224_164806_00.mp4",
+        "size_bytes": 3418051,
+        "open_wall_gw": "16:48:06",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 104.0,
+        "samples": 353,
+        "media_duration_s": 89.9855,
+        "media_div_wall_ratio": 0.865,
+        "keyframe_count": 3,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.39,
+        "dur_gt_2s_samples": 11,
+        "top5_sample_durations": [
+          [
+            140,
+            6.9989,
+            23.6962
+          ],
+          [
+            254,
+            62.14,
+            7.5988
+          ],
+          [
+            258,
+            69.8887,
+            5.6491
+          ],
+          [
+            209,
+            41.6933,
+            4.7492
+          ],
+          [
+            217,
+            46.7925,
+            3.7994
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 353,
+          "copy_out_time": "00:01:29.935522",
+          "full_decode_rc": 0,
+          "full_decode_frames": 293,
+          "full_decode_out_time": "00:01:30.000000",
+          "decode_warn_count": 29,
+          "ls_mtime": "16:49:50.360001302 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_164950_01.mp4",
+        "size_bytes": 1409378,
+        "open_wall_gw": "16:49:50",
+        "closed_by": "sigint_stop",
+        "wall_open_to_next_open_or_stop_s": 260.0,
+        "samples": 176,
+        "media_duration_s": 46.9426,
+        "media_div_wall_ratio": 0.181,
+        "keyframe_count": 4,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 0.68,
+        "dur_gt_2s_samples": 8,
+        "top5_sample_durations": [
+          [
+            105,
+            31.4949,
+            7.9987
+          ],
+          [
+            0,
+            0.0,
+            6.9489
+          ],
+          [
+            15,
+            11.4482,
+            5.0992
+          ],
+          [
+            76,
+            24.796,
+            3.6994
+          ],
+          [
+            69,
+            19.1969,
+            3.1495
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 176,
+          "copy_out_time": "00:00:46.942600",
+          "full_decode_rc": 0,
+          "full_decode_frames": 131,
+          "full_decode_out_time": "00:00:43.250000",
+          "decode_warn_count": 20,
+          "ls_mtime": "16:54:10.990001333 +0800"
+        }
+      }
+    ]
+  },
+  "旧版_B": {
+    "label": "old_B",
+    "ver": "old",
+    "group": "B",
+    "meta": {
+      "binary_md5": null,
+      "error_text": null
+    },
+    "gw_pid": "12145",
+    "sample_pid_pre": 11591,
+    "sample_pid_end": 11591,
+    "disconnect_confirmed_pc": "16:58:47.459",
+    "restore_cmd_pc": "16:59:51.761",
+    "t_ready_pc": null,
+    "sigint_pc": "17:02:32.370",
+    "stop_result": [
+      {
+        "ev": "gateway_stop_result",
+        "pc_rel_s": 399.094,
+        "pc_wall": "17:02:58.834",
+        "state": "STILL",
+        "dt_s": 26.47
+      }
+    ],
+    "open_input_success_wall": [
+      "16:56:38"
+    ],
+    "windows": {
+      "B_outage_confirmed_to_restore_cmd": {
+        "window_s": 64.302,
+        "first_wall": "16:58:47.878",
+        "last_wall": "16:59:50.879",
+        "rows_total_incl_dead": 64,
+        "gw_alive_rows": 64,
+        "recording_true_rows": 64,
+        "connected_true_rows": 64,
+        "snap_new_1_rows": 7,
+        "distinct_snap_md5": 7,
+        "max_consecutive_unchanged_rows": 56,
+        "longest_unchanged_span_walls": [
+          "16:58:55.879",
+          "16:59:50.879"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_165802_01.mp4": 64
+        }
+      },
+      "B_restore_to_sigint_T_ready_or_fallback": {
+        "window_s": 72.981,
+        "first_wall": "17:01:19.879",
+        "last_wall": "17:02:31.878",
+        "rows_total_incl_dead": 73,
+        "gw_alive_rows": 73,
+        "recording_true_rows": 72,
+        "connected_true_rows": 72,
+        "snap_new_1_rows": 0,
+        "distinct_snap_md5": 1,
+        "max_consecutive_unchanged_rows": 73,
+        "longest_unchanged_span_walls": [
+          "17:01:19.879",
+          "17:02:31.878"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_165802_01.mp4": 72,
+          "": 1
+        }
+      }
+    },
+    "interrupted_segment": "rec_20261224_165802_01.mp4",
+    "interrupted_seg_size_changes_during_outage_and_after": {
+      "initial_size": 1349678,
+      "change_points_count": 0,
+      "first_8_change_points": [],
+      "last_4_change_points": []
+    },
+    "segments": [
+      {
+        "file": "rec_20261224_165646_00.mp4",
+        "size_bytes": 3592084,
+        "open_wall_gw": "16:56:46",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 76.0,
+        "samples": 232,
+        "media_duration_s": 60.8902,
+        "media_div_wall_ratio": 0.801,
+        "keyframe_count": 5,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.05,
+        "dur_gt_2s_samples": 4,
+        "top5_sample_durations": [
+          [
+            66,
+            5.699,
+            19.1469
+          ],
+          [
+            195,
+            34.3444,
+            17.2972
+          ],
+          [
+            215,
+            54.9911,
+            2.6496
+          ],
+          [
+            0,
+            0.0,
+            2.4496
+          ],
+          [
+            206,
+            52.1416,
+            1.8997
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 232,
+          "copy_out_time": "00:01:00.840178",
+          "full_decode_rc": 0,
+          "full_decode_frames": 215,
+          "full_decode_out_time": "00:01:00.900000",
+          "decode_warn_count": 15,
+          "ls_mtime": "16:58:02.050001361 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_165802_01.mp4",
+        "size_bytes": 1349678,
+        "open_wall_gw": "16:58:02",
+        "closed_by": "sigint_stop",
+        "wall_open_to_next_open_or_stop_s": 270.0,
+        "samples": 170,
+        "media_duration_s": 49.042,
+        "media_div_wall_ratio": 0.182,
+        "keyframe_count": 2,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 0.63,
+        "dur_gt_2s_samples": 4,
+        "top5_sample_durations": [
+          [
+            125,
+            23.1962,
+            12.9979
+          ],
+          [
+            50,
+            9.1485,
+            6.5989
+          ],
+          [
+            159,
+            38.9936,
+            5.0492
+          ],
+          [
+            169,
+            44.4927,
+            4.5493
+          ],
+          [
+            1,
+            1.4497,
+            1.7497
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 170,
+          "copy_out_time": "00:00:44.492756",
+          "full_decode_rc": 0,
+          "full_decode_frames": 150,
+          "full_decode_out_time": "00:00:44.550000",
+          "decode_warn_count": 26,
+          "ls_mtime": "16:58:45.520001366 +0800"
+        }
+      }
+    ]
+  },
+  "旧版_B2": {
+    "label": "old_B2",
+    "ver": "old",
+    "group": "B",
+    "meta": {
+      "binary_md5": null,
+      "error_text": null
+    },
+    "gw_pid": "13463",
+    "sample_pid_pre": 11591,
+    "sample_pid_end": 11591,
+    "disconnect_confirmed_pc": "17:12:33.471",
+    "restore_cmd_pc": "17:13:43.133",
+    "t_ready_pc": "17:13:48.572",
+    "sigint_pc": "17:16:22.920",
+    "stop_result": [
+      {
+        "ev": "gateway_stop_result",
+        "pc_rel_s": 387.25,
+        "pc_wall": "17:16:26.493",
+        "state": "GONE",
+        "dt_s": 3.58,
+        "stage": "SIGINT_20s"
+      }
+    ],
+    "open_input_success_wall": [
+      "17:10:15"
+    ],
+    "windows": {
+      "B_outage_confirmed_to_restore_cmd": {
+        "window_s": 69.662,
+        "first_wall": "17:12:33.970",
+        "last_wall": "17:13:42.971",
+        "rows_total_incl_dead": 70,
+        "gw_alive_rows": 70,
+        "recording_true_rows": 70,
+        "connected_true_rows": 70,
+        "snap_new_1_rows": 6,
+        "distinct_snap_md5": 6,
+        "max_consecutive_unchanged_rows": 60,
+        "longest_unchanged_span_walls": [
+          "17:12:43.970",
+          "17:13:42.971"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_171147_01.mp4": 70
+        }
+      },
+      "B_restore_to_sigint_T_ready_or_fallback": {
+        "window_s": 154.348,
+        "first_wall": "17:13:48.971",
+        "last_wall": "17:16:21.970",
+        "rows_total_incl_dead": 154,
+        "gw_alive_rows": 154,
+        "recording_true_rows": 154,
+        "connected_true_rows": 154,
+        "snap_new_1_rows": 57,
+        "distinct_snap_md5": 58,
+        "max_consecutive_unchanged_rows": 52,
+        "longest_unchanged_span_walls": [
+          "17:13:48.971",
+          "17:14:40.970"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_171147_01.mp4": 54,
+          "rec_20261224_171442_02.mp4": 82,
+          "rec_20261224_171604_03.mp4": 18
+        }
+      }
+    },
+    "interrupted_segment": "rec_20261224_171147_01.mp4",
+    "interrupted_seg_size_changes_during_outage_and_after": {
+      "initial_size": 1100762,
+      "change_points_count": 3,
+      "first_8_change_points": [
+        [
+          "17:12:37.970",
+          1701761
+        ],
+        [
+          "17:14:36.970",
+          2084344
+        ],
+        [
+          "17:14:42.970",
+          2598553
+        ]
+      ],
+      "last_4_change_points": [
+        [
+          "17:12:37.970",
+          1701761
+        ],
+        [
+          "17:14:36.970",
+          2084344
+        ],
+        [
+          "17:14:42.970",
+          2598553
+        ]
+      ]
+    },
+    "segments": [
+      {
+        "file": "rec_20261224_171023_00.mp4",
+        "size_bytes": 4073335,
+        "open_wall_gw": "17:10:23",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 84.0,
+        "samples": 370,
+        "media_duration_s": 69.9887,
+        "media_div_wall_ratio": 0.833,
+        "keyframe_count": 6,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 4.4,
+        "dur_gt_2s_samples": 3,
+        "top5_sample_durations": [
+          [
+            317,
+            34.9944,
+            24.1961
+          ],
+          [
+            100,
+            4.9992,
+            19.1969
+          ],
+          [
+            364,
+            66.3893,
+            3.3495
+          ],
+          [
+            334,
+            59.9903,
+            1.3998
+          ],
+          [
+            342,
+            61.7401,
+            1.0498
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 370,
+          "copy_out_time": "00:01:09.938744",
+          "full_decode_rc": 0,
+          "full_decode_frames": 333,
+          "full_decode_out_time": "00:01:06.450000",
+          "decode_warn_count": 13,
+          "ls_mtime": "17:11:47.800001459 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_171147_01.mp4",
+        "size_bytes": 2598553,
+        "open_wall_gw": "17:11:47",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 175.0,
+        "samples": 315,
+        "media_duration_s": 189.9693,
+        "media_div_wall_ratio": 1.086,
+        "keyframe_count": 1,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 1.8,
+        "dur_gt_2s_samples": 9,
+        "top5_sample_durations": [
+          [
+            255,
+            58.6406,
+            128.3793
+          ],
+          [
+            135,
+            28.4954,
+            10.0484
+          ],
+          [
+            212,
+            48.1922,
+            5.2492
+          ],
+          [
+            84,
+            13.7478,
+            4.7492
+          ],
+          [
+            14,
+            2.5997,
+            3.4993
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 315,
+          "copy_out_time": "00:03:09.919356",
+          "full_decode_rc": 0,
+          "full_decode_frames": 158,
+          "full_decode_out_time": "00:03:09.950000",
+          "decode_warn_count": 14,
+          "ls_mtime": "17:14:42.180001480 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_171442_02.mp4",
+        "size_bytes": 3291983,
+        "open_wall_gw": "17:14:42",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 82.0,
+        "samples": 314,
+        "media_duration_s": 75.6878,
+        "media_div_wall_ratio": 0.923,
+        "keyframe_count": 4,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.83,
+        "dur_gt_2s_samples": 9,
+        "top5_sample_durations": [
+          [
+            122,
+            6.099,
+            19.4469
+          ],
+          [
+            288,
+            49.9919,
+            7.7988
+          ],
+          [
+            312,
+            61.99,
+            6.8489
+          ],
+          [
+            313,
+            68.8389,
+            6.8489
+          ],
+          [
+            272,
+            41.9433,
+            3.7994
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 314,
+          "copy_out_time": "00:01:08.838900",
+          "full_decode_rc": 0,
+          "full_decode_frames": 280,
+          "full_decode_out_time": "00:01:08.900000",
+          "decode_warn_count": 26,
+          "ls_mtime": "17:16:04.520001490 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_171604_03.mp4",
+        "size_bytes": 671287,
+        "open_wall_gw": "17:16:04",
+        "closed_by": "sigint_stop",
+        "wall_open_to_next_open_or_stop_s": 18.0,
+        "samples": 73,
+        "media_duration_s": 13.4978,
+        "media_div_wall_ratio": 0.75,
+        "keyframe_count": 1,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 4.06,
+        "dur_gt_2s_samples": 2,
+        "top5_sample_durations": [
+          [
+            6,
+            1.1498,
+            5.5991
+          ],
+          [
+            58,
+            9.2985,
+            2.3496
+          ],
+          [
+            61,
+            11.7481,
+            1.1998
+          ],
+          [
+            0,
+            0.0,
+            0.8999
+          ],
+          [
+            13,
+            7.0489,
+            0.0504
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 73,
+          "copy_out_time": "00:00:13.447833",
+          "full_decode_rc": null,
+          "full_decode_frames": null,
+          "full_decode_out_time": null,
+          "decode_warn_count": null,
+          "ls_mtime": "17:16:24.500001492 +0800"
+        }
+      }
+    ]
+  },
+  "候选版_A": {
+    "label": "cand_A",
+    "ver": "cand",
+    "group": "A",
+    "meta": {
+      "binary_md5": null,
+      "error_text": null
+    },
+    "gw_pid": "14987",
+    "src_pids_A": {
+      "before": null,
+      "new": null
+    },
+    "baseline_ok_pc": "17:21:19.613",
+    "inject_cmd_pc": "17:21:20.554",
+    "source_stopped_ack_pc": "17:21:24.572",
+    "sigint_pc": "17:25:11.168",
+    "stop_result": [
+      {
+        "ev": "gateway_stop_result",
+        "pc_rel_s": 390.391,
+        "pc_wall": "17:25:13.559",
+        "state": "GONE",
+        "dt_s": 2.39,
+        "stage": "SIGINT_20s"
+      }
+    ],
+    "open_input_success_wall": [
+      "17:19:00",
+      "17:22:34"
+    ],
+    "windows": {
+      "baseline_30s_before_ok": {
+        "window_s": 30.0,
+        "first_wall": "17:20:49.655",
+        "last_wall": "17:21:18.654",
+        "rows_total_incl_dead": 30,
+        "gw_alive_rows": 30,
+        "recording_true_rows": 30,
+        "connected_true_rows": 30,
+        "snap_new_1_rows": 19,
+        "distinct_snap_md5": 19,
+        "max_consecutive_unchanged_rows": 3,
+        "longest_unchanged_span_walls": [
+          "17:21:16.654",
+          "17:21:18.654"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_171908_00.mp4": 1,
+          "rec_20261224_172049_01.mp4": 29
+        }
+      },
+      "A_outage_ack_to_ready": {
+        "window_s": 66.905,
+        "first_wall": "17:21:24.654",
+        "last_wall": "17:22:30.656",
+        "rows_total_incl_dead": 67,
+        "gw_alive_rows": 67,
+        "recording_true_rows": 14,
+        "connected_true_rows": 14,
+        "snap_new_1_rows": 9,
+        "distinct_snap_md5": 9,
+        "max_consecutive_unchanged_rows": 52,
+        "longest_unchanged_span_walls": [
+          "17:21:39.656",
+          "17:22:30.656"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_172049_01.mp4": 67
+        }
+      },
+      "A_strict_reconnect_open_to_sigint": {
+        "window_s": 157.168,
+        "first_wall": "17:22:34.654",
+        "last_wall": "17:25:10.654",
+        "rows_total_incl_dead": 157,
+        "gw_alive_rows": 157,
+        "recording_true_rows": 145,
+        "connected_true_rows": 157,
+        "snap_new_1_rows": 73,
+        "distinct_snap_md5": 74,
+        "max_consecutive_unchanged_rows": 21,
+        "longest_unchanged_span_walls": [
+          "17:24:50.654",
+          "17:25:10.654"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_172049_01.mp4": 12,
+          "rec_20261224_172246_02.mp4": 123,
+          "rec_20261224_172449_03.mp4": 22
+        }
+      }
+    },
+    "interrupted_segment": "rec_20261224_172049_01.mp4",
+    "interrupted_seg_size_min_max_last5_before_sigint": [
+      671173,
+      1535944,
+      [
+        [
+          "17:25:05.654",
+          1535944
+        ],
+        [
+          "17:25:06.654",
+          1535944
+        ],
+        [
+          "17:25:07.654",
+          1535944
+        ],
+        [
+          "17:25:08.654",
+          1535944
+        ],
+        [
+          "17:25:09.654",
+          1535944
+        ]
+      ]
+    ],
+    "segments": [
+      {
+        "file": "rec_20261224_171908_00.mp4",
+        "size_bytes": 4680472,
+        "open_wall_gw": "17:19:08",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 101.0,
+        "samples": 410,
+        "media_duration_s": 84.9863,
+        "media_div_wall_ratio": 0.841,
+        "keyframe_count": 6,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 4.06,
+        "dur_gt_2s_samples": 5,
+        "top5_sample_durations": [
+          [
+            351,
+            44.2929,
+            27.7955
+          ],
+          [
+            100,
+            4.9992,
+            18.947
+          ],
+          [
+            376,
+            74.938,
+            3.7994
+          ],
+          [
+            138,
+            29.9952,
+            3.6993
+          ],
+          [
+            129,
+            26.5957,
+            2.1996
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 410,
+          "copy_out_time": "00:01:24.936344",
+          "full_decode_rc": 0,
+          "full_decode_frames": 330,
+          "full_decode_out_time": "00:01:25.000000",
+          "decode_warn_count": 10,
+          "ls_mtime": "17:20:49.890001524 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_172049_01.mp4",
+        "size_bytes": 1535944,
+        "open_wall_gw": "17:20:49",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 117.0,
+        "samples": 182,
+        "media_duration_s": 52.4415,
+        "media_div_wall_ratio": 0.448,
+        "keyframe_count": 1,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 1.56,
+        "dur_gt_2s_samples": 7,
+        "top5_sample_durations": [
+          [
+            132,
+            33.0447,
+            11.1482
+          ],
+          [
+            91,
+            14.4977,
+            4.1993
+          ],
+          [
+            73,
+            8.5986,
+            3.7994
+          ],
+          [
+            163,
+            46.7425,
+            3.7994
+          ],
+          [
+            122,
+            28.8454,
+            3.7494
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 182,
+          "copy_out_time": "00:00:52.391556",
+          "full_decode_rc": 0,
+          "full_decode_frames": 139,
+          "full_decode_out_time": "00:00:52.450000",
+          "decode_warn_count": 9,
+          "ls_mtime": "17:21:38.640001530 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_172246_02.mp4",
+        "size_bytes": 3294389,
+        "open_wall_gw": "17:22:46",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 123.0,
+        "samples": 563,
+        "media_duration_s": 114.9815,
+        "media_div_wall_ratio": 0.935,
+        "keyframe_count": 5,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 4.58,
+        "dur_gt_2s_samples": 13,
+        "top5_sample_durations": [
+          [
+            294,
+            27.2456,
+            17.8972
+          ],
+          [
+            291,
+            14.5477,
+            12.598
+          ],
+          [
+            413,
+            77.9874,
+            4.8992
+          ],
+          [
+            402,
+            68.189,
+            4.6993
+          ],
+          [
+            432,
+            93.185,
+            3.9494
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 563,
+          "copy_out_time": "00:01:54.931489",
+          "full_decode_rc": 0,
+          "full_decode_frames": 410,
+          "full_decode_out_time": "00:01:50.550000",
+          "decode_warn_count": 25,
+          "ls_mtime": "17:24:49.250001552 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_172449_03.mp4",
+        "size_bytes": 984615,
+        "open_wall_gw": "17:24:49",
+        "closed_by": "sigint_stop",
+        "wall_open_to_next_open_or_stop_s": 22.0,
+        "samples": 91,
+        "media_duration_s": 24.996,
+        "media_div_wall_ratio": 1.136,
+        "keyframe_count": 2,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 4.14,
+        "dur_gt_2s_samples": 3,
+        "top5_sample_durations": [
+          [
+            17,
+            13.2479,
+            7.6488
+          ],
+          [
+            2,
+            4.4493,
+            6.9489
+          ],
+          [
+            0,
+            0.0,
+            4.3993
+          ],
+          [
+            13,
+            12.198,
+            0.8999
+          ],
+          [
+            83,
+            24.1461,
+            0.5499
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 91,
+          "copy_out_time": "00:00:24.996000",
+          "full_decode_rc": null,
+          "full_decode_frames": null,
+          "full_decode_out_time": null,
+          "decode_warn_count": null,
+          "ls_mtime": "17:25:11.150001555 +0800"
+        }
+      }
+    ]
+  },
+  "候选版_B": {
+    "label": "cand_B",
+    "ver": "cand",
+    "group": "B",
+    "meta": {
+      "binary_md5": null,
+      "error_text": null
+    },
+    "gw_pid": "16493",
+    "sample_pid_pre": 13965,
+    "sample_pid_end": 13965,
+    "disconnect_confirmed_pc": "17:30:40.414",
+    "restore_cmd_pc": "17:31:47.857",
+    "t_ready_pc": "17:31:53.289",
+    "sigint_pc": "17:34:27.827",
+    "stop_result": [
+      {
+        "ev": "gateway_stop_result",
+        "pc_rel_s": 410.813,
+        "pc_wall": "17:34:30.201",
+        "state": "GONE",
+        "dt_s": 2.38,
+        "stage": "SIGINT_20s"
+      }
+    ],
+    "open_input_success_wall": [
+      "17:27:59"
+    ],
+    "windows": {
+      "B_outage_confirmed_to_restore_cmd": {
+        "window_s": 67.443,
+        "first_wall": "17:30:40.951",
+        "last_wall": "17:31:46.952",
+        "rows_total_incl_dead": 67,
+        "gw_alive_rows": 67,
+        "recording_true_rows": 67,
+        "connected_true_rows": 67,
+        "snap_new_1_rows": 0,
+        "distinct_snap_md5": 1,
+        "max_consecutive_unchanged_rows": 67,
+        "longest_unchanged_span_walls": [
+          "17:30:40.951",
+          "17:31:46.952"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_172957_01.mp4": 67
+        }
+      },
+      "B_restore_to_sigint_T_ready_or_fallback": {
+        "window_s": 154.538,
+        "first_wall": "17:31:53.952",
+        "last_wall": "17:34:26.950",
+        "rows_total_incl_dead": 154,
+        "gw_alive_rows": 154,
+        "recording_true_rows": 154,
+        "connected_true_rows": 154,
+        "snap_new_1_rows": 72,
+        "distinct_snap_md5": 73,
+        "max_consecutive_unchanged_rows": 15,
+        "longest_unchanged_span_walls": [
+          "17:33:57.950",
+          "17:34:12.950"
+        ],
+        "cur_segment_counts": {
+          "rec_20261224_172957_01.mp4": 14,
+          "rec_20261224_173207_02.mp4": 82,
+          "rec_20261224_173329_03.mp4": 58
+        }
+      }
+    },
+    "interrupted_segment": "rec_20261224_172957_01.mp4",
+    "interrupted_seg_size_changes_during_outage_and_after": {
+      "initial_size": 673944,
+      "change_points_count": 3,
+      "first_8_change_points": [
+        [
+          "17:32:02.950",
+          1224954
+        ],
+        [
+          "17:32:06.950",
+          1250396
+        ],
+        [
+          "17:32:07.950",
+          1255636
+        ]
+      ],
+      "last_4_change_points": [
+        [
+          "17:32:02.950",
+          1224954
+        ],
+        [
+          "17:32:06.950",
+          1250396
+        ],
+        [
+          "17:32:07.950",
+          1255636
+        ]
+      ]
+    },
+    "segments": [
+      {
+        "file": "rec_20261224_172806_00.mp4",
+        "size_bytes": 2893669,
+        "open_wall_gw": "17:28:06",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 111.0,
+        "samples": 336,
+        "media_duration_s": 107.8326,
+        "media_div_wall_ratio": 0.971,
+        "keyframe_count": 3,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.03,
+        "dur_gt_2s_samples": 13,
+        "top5_sample_durations": [
+          [
+            100,
+            4.9992,
+            17.8472
+          ],
+          [
+            145,
+            37.9939,
+            9.8484
+          ],
+          [
+            276,
+            86.0861,
+            7.1991
+          ],
+          [
+            225,
+            64.4896,
+            6.6989
+          ],
+          [
+            311,
+            98.8341,
+            5.8991
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 336,
+          "copy_out_time": "00:01:47.782622",
+          "full_decode_rc": 0,
+          "full_decode_frames": 258,
+          "full_decode_out_time": "00:01:47.850000",
+          "decode_warn_count": 18,
+          "ls_mtime": "17:29:57.950001589 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_172957_01.mp4",
+        "size_bytes": 1255636,
+        "open_wall_gw": "17:29:57",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 130.0,
+        "samples": 127,
+        "media_duration_s": 134.9282,
+        "media_div_wall_ratio": 1.038,
+        "keyframe_count": 3,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 0.98,
+        "dur_gt_2s_samples": 7,
+        "top5_sample_durations": [
+          [
+            125,
+            40.9434,
+            93.9848
+          ],
+          [
+            31,
+            15.9474,
+            6.5489
+          ],
+          [
+            122,
+            34.8444,
+            5.9991
+          ],
+          [
+            21,
+            4.4993,
+            4.5993
+          ],
+          [
+            29,
+            11.6981,
+            4.1993
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 127,
+          "copy_out_time": "00:02:14.928222",
+          "full_decode_rc": 0,
+          "full_decode_frames": 106,
+          "full_decode_out_time": "00:00:41.000000",
+          "decode_warn_count": 18,
+          "ls_mtime": "17:32:07.060001605 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_173207_02.mp4",
+        "size_bytes": 2757132,
+        "open_wall_gw": "17:32:07",
+        "closed_by": "next_segment",
+        "wall_open_to_next_open_or_stop_s": 82.0,
+        "samples": 302,
+        "media_duration_s": 69.9887,
+        "media_div_wall_ratio": 0.854,
+        "keyframe_count": 2,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.68,
+        "dur_gt_2s_samples": 11,
+        "top5_sample_durations": [
+          [
+            175,
+            27.8455,
+            11.0982
+          ],
+          [
+            50,
+            3.3495,
+            6.7989
+          ],
+          [
+            213,
+            45.8926,
+            3.9994
+          ],
+          [
+            275,
+            62.19,
+            3.7494
+          ],
+          [
+            136,
+            19.2969,
+            3.0995
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 302,
+          "copy_out_time": "00:01:09.938711",
+          "full_decode_rc": 0,
+          "full_decode_frames": 208,
+          "full_decode_out_time": "00:01:10.000000",
+          "decode_warn_count": 14,
+          "ls_mtime": "17:33:29.910001615 +0800"
+        }
+      },
+      {
+        "file": "rec_20261224_173329_03.mp4",
+        "size_bytes": 1494339,
+        "open_wall_gw": "17:33:29",
+        "closed_by": "sigint_stop",
+        "wall_open_to_next_open_or_stop_s": 58.0,
+        "samples": 182,
+        "media_duration_s": 53.5414,
+        "media_div_wall_ratio": 0.923,
+        "keyframe_count": 1,
+        "first_sample_is_key": true,
+        "max_tfdt_step_deviation_s": 0.0,
+        "avg_sample_rate_per_s_by_wall": 3.14,
+        "dur_gt_2s_samples": 8,
+        "top5_sample_durations": [
+          [
+            121,
+            26.8457,
+            8.4987
+          ],
+          [
+            142,
+            37.544,
+            5.0492
+          ],
+          [
+            109,
+            20.8966,
+            4.1993
+          ],
+          [
+            160,
+            45.7426,
+            3.7494
+          ],
+          [
+            103,
+            17.1472,
+            3.4996
+          ]
+        ],
+        "decode_log_summary": {
+          "copy_rc": 0,
+          "copy_frame": 182,
+          "copy_out_time": "00:00:53.491400",
+          "full_decode_rc": null,
+          "full_decode_frames": null,
+          "full_decode_out_time": null,
+          "decode_warn_count": null,
+          "ls_mtime": "17:34:27.680001621 +0800"
+        }
+      }
+    ]
+  }
+}

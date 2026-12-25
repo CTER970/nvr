@@ -1,0 +1,87 @@
+{
+  "label": "old_B2",
+  "ver": "old",
+  "sample_pid_pre_b": 11591,
+  "sample_pid_end_b": 11591,
+  "sample_pid_same": true,
+  "b_disconnect_method": "wifi -a disable; wifi -d",
+  "times_pc": {
+    "disconnect_confirmed": "17:12:33.471",
+    "restore_cmd": "17:13:43.133",
+    "t_ready_source_ok": "17:13:48.572",
+    "post_observe_begin": "17:13:48.572",
+    "sigint_sent": "17:16:22.920"
+  },
+  "outage_60s_stats": {
+    "window_s": 69.7,
+    "first_wall": "17:12:33.970",
+    "last_wall": "17:13:42.971",
+    "rows": 70,
+    "gw_alive_rows": 70,
+    "recording_true_rows": 70,
+    "connected_true_rows": 70,
+    "snap_new_rows": 6,
+    "distinct_snap_md5": 6,
+    "max_consecutive_unchanged_rows": 60,
+    "cur_segment_counts": {
+      "rec_20261224_171147_01.mp4": 70
+    },
+    "open_fds_nonempty_rows": 70
+  },
+  "post_ready_stats": {
+    "window_s": 154.3,
+    "first_wall": "17:13:48.971",
+    "last_wall": "17:16:21.970",
+    "rows": 154,
+    "gw_alive_rows": 154,
+    "recording_true_rows": 154,
+    "connected_true_rows": 154,
+    "snap_new_rows": 57,
+    "distinct_snap_md5": 58,
+    "max_consecutive_unchanged_rows": 51,
+    "cur_segment_counts": {
+      "rec_20261224_171147_01.mp4": 54,
+      "rec_20261224_171442_02.mp4": 82,
+      "rec_20261224_171604_03.mp4": 18
+    },
+    "open_fds_nonempty_rows": 154
+  },
+  "counts": {
+    "视频流_open_input": 1,
+    "视频流行": [
+      "[2026-12-24 17:10:15] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps"
+    ],
+    "av_read_frame": 0,
+    "av_read_frame_lines": [],
+    "写帧失败": 0,
+    "写帧失败_first_last": null,
+    "写错重连": 0,
+    "写错重连_lines": [],
+    "连接失败相关": 0,
+    "连接失败相关_lines": [],
+    "输入会话结束": 0,
+    "新录像段": 4,
+    "新录像段_lines": [
+      "[2026-12-24 17:10:23] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4",
+      "[2026-12-24 17:11:47] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171147_01.mp4",
+      "[2026-12-24 17:14:42] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4",
+      "[2026-12-24 17:16:04] [INFO ] [recorder.c:122] 新录像段: /root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171604_03.mp4"
+    ],
+    "DTS非递增_stderr": 0,
+    "DTS非递增_首末": null,
+    "Invalid_pts_stderr": 0,
+    "Invalid_pts_lines": []
+  },
+  "gateway_stop_stages": [
+    {
+      "ev": "gateway_stop_result",
+      "pc_rel_s": 387.25,
+      "pc_wall": "17:16:26.493",
+      "state": "GONE",
+      "dt_s": 3.58,
+      "stage": "SIGINT_20s"
+    }
+  ],
+  "error_text": null,
+  "pull_and_cleanup_verified": null
+}

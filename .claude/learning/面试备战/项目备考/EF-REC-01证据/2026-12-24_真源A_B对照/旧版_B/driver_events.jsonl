@@ -1,0 +1,28 @@
+{"ev": "precheck_ok", "pc_rel_s": 4.391, "pc_wall": "16:56:24.141", "board_df": "/dev/root       1.5G  686M  696M  50% /", "md5s": "5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway | 5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab | 7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf | ", "v821_sample_pid": 11591, "keeper_pid": "11584", "stream_buf": ""}
+{"ev": "config_diff_only_paths", "pc_rel_s": 5.047, "pc_wall": "16:56:24.794", "diff_lines": ["storage_dir = /root/efrec01_truesrc/runs/old_B/recordings", "sqlite_db_path = /root/efrec01_truesrc/runs/old_B/events.db", "log_file = /root/efrec01_truesrc/runs/old_B/logs/gateway.log"]}
+{"ev": "gateway_started", "pc_rel_s": 15.844, "pc_wall": "16:56:35.584", "pid": "12145", "state": "ALIVE", "binary_md5": "5e1496ab98a90f212da3e8ae96a8b8d8"}
+{"ev": "cold_segment_first_seen", "pc_rel_s": 30.547, "pc_wall": "16:56:50.284", "name": "rec_20261224_165646_00.mp4"}
+{"ev": "segment_closed_observed", "pc_rel_s": 108.157, "pc_wall": "16:58:07.901", "name": "rec_20261224_165646_00.mp4", "size": 3592084, "total_closed": 1, "open_segments": "rec_20261224_165802_01.mp4"}
+{"ev": "baseline_ok", "pc_rel_s": 134.157, "pc_wall": "16:58:33.896", "closed": "rec_20261224_165646_00.mp4", "open_seg": "rec_20261224_165802_01.mp4", "open_age_s": 26.0, "closed_sizes": {"rec_20261224_165646_00.mp4": 3592084}, "baseline_snap_new_samples": 72, "last_wall": "16:58:31.878"}
+{"ev": "B_preflight_channels", "pc_rel_s": 137.579, "pc_wall": "16:58:37.326", "sample_pid_pre": 11591, "keeper_pid": "11584", "serial_ok": true, "sta_pre": "NET_CONNECTED"}
+{"ev": "B_wifi_disconnect_cmd", "pc_rel_s": 138.469, "pc_wall": "16:58:38.206", "sample_pid_pre": 11591, "board_uptime": 13010.63}
+{"ev": "B_disconnect_poll", "pc_rel_s": 147.719, "pc_wall": "16:58:47.459", "sta": "DISCONNECTED", "ping_ok": false}
+{"ev": "B_wifi_disconnected_confirmed", "pc_rel_s": 147.719, "pc_wall": "16:58:47.459", "method": "wifi -a disable; wifi -d", "dt_from_cmd_s": 10.14}
+{"ev": "B_outage_tick", "pc_rel_s": 158.454, "pc_wall": "16:58:58.195", "remain_s": 49.3, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_outage_tick", "pc_rel_s": 169.188, "pc_wall": "16:59:08.926", "remain_s": 38.5, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_outage_tick", "pc_rel_s": 179.86, "pc_wall": "16:59:19.597", "remain_s": 27.9, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_outage_tick", "pc_rel_s": 190.547, "pc_wall": "16:59:30.287", "remain_s": 17.2, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_outage_tick", "pc_rel_s": 201.266, "pc_wall": "16:59:41.016", "remain_s": 6.5, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_outage_tick", "pc_rel_s": 212.016, "pc_wall": "16:59:51.761", "remain_s": -4.3, "sample_pid": 11591, "rtsp_listen": true, "av_read_frame_count": 0, "first_av_read_frame": "NONE"}
+{"ev": "B_wifi_restore_cmd", "pc_rel_s": 212.016, "pc_wall": "16:59:51.761", "window_actual_s": 64.297, "sample_pid_before_restore": 11591}
+{"ev": "B_wifi_restore_step2_ladder", "pc_rel_s": 257.125, "pc_wall": "17:00:36.865"}
+{"ev": "restore_v821_wifi_fallback", "pc_rel_s": 260.86, "pc_wall": "17:00:40.608", "reason": "step2", "tail": " wifi -t EdgeFusion-Board echo B_RESTORE_FALLBACK; ifconfig wlan0 up; wifi -a enable; wifi   -t EdgeFusion-Board B_RESTORE_FALLBACK WINF: wifi set auto reconnect enable success root@(none):/# WERR: wifi sta auto connect fail WINF: ==Wi-Fi sta auto connect(EdgeFusion-Board) failed,time 0.000000 ms== "}
+{"ev": "B_post_observe_begin", "pc_rel_s": 299.641, "pc_wall": "17:01:19.389", "observe_s": 150, "source_recovered": false}
+{"ev": "B_injection_summary_raw", "pc_rel_s": 368.813, "pc_wall": "17:02:28.557", "av_read_frame_count": 0, "first_av_read_frame": "NONE", "write_fail_lines": 0, "write_err_reconnect_lines": 0, "sample_pid_pre": 11591, "sample_pid_end": 11591}
+{"ev": "restore_v821_wifi_fallback", "pc_rel_s": 372.0, "pc_wall": "17:02:31.752", "reason": "finally_unrestored", "tail": " wifi -t EdgeFusion-Board echo B_RESTORE_FALLBACK; ifconfig wlan0 up; wifi -a enable; wifi   -t EdgeFusion-Board B_RESTORE_FALLBACK WINF: wifi set auto reconnect enable success root@(none):/# WERR: wifi sta auto connect fail WINF: ==Wi-Fi sta auto connect(EdgeFusion-Board) failed,time 0.000000 ms== "}
+{"ev": "gateway_open_mp4_fds_before_stop", "pc_rel_s": 372.625, "pc_wall": "17:02:32.370", "count": 1, "lines": ["l-wx------ 1 root root 64 Dec 24 16:56 10 -> /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4"]}
+{"ev": "gateway_sigint_sent", "pc_rel_s": 372.625, "pc_wall": "17:02:32.370", "pid": "12145"}
+{"ev": "gateway_stop_result", "pc_rel_s": 399.094, "pc_wall": "17:02:58.834", "state": "STILL", "dt_s": 26.47}
+{"ev": "board_file_checks_begin", "pc_rel_s": 404.594, "pc_wall": "17:03:04.340", "full_decode_segments": ["rec_20261224_165646_00.mp4", "rec_20261224_165802_01.mp4"]}
+{"ev": "board_file_checks_done", "pc_rel_s": 448.938, "pc_wall": "17:03:48.689"}
+{"ev": "pull_tar_begin", "pc_rel_s": 451.422, "pc_wall": "17:03:51.161"}

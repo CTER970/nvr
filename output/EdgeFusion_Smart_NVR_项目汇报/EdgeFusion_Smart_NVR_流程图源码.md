@@ -1,6 +1,6 @@
 # EdgeFusion Smart NVR｜流程图 Mermaid 源码
 
-> 与 `EdgeFusion_Smart_NVR_项目汇报.pptx` 配套。PPT 内流程图全部为 PowerPoint 原生可编辑形状；本文件提供对应逻辑的 Mermaid 版本，方便在支持 Mermaid 的编辑器里调整或复用。两边的节点拆分粒度和布局不完全一致（PPT 为手工版式，Mermaid 为自动布局），对外以 PPT 为准。
+> 与 `EdgeFusion_Smart_NVR_项目汇报.pptx` 配套（第 19–21 页对应本轮审阅副本 `EdgeFusion_Smart_NVR_项目汇报_EF-REC-01审阅版.pptx`；第 17–18 页为 2026-12-18 规划稿，2026-12-24 起以第 19–21 页呈现候选版实现与单轮预验）。PPT 内流程图全部为 PowerPoint 原生可编辑形状；本文件提供对应逻辑的 Mermaid 版本，方便在支持 Mermaid 的编辑器里调整或复用。两边的节点拆分粒度和布局不完全一致（PPT 为手工版式，Mermaid 为自动布局），对外以 PPT 为准。
 >
 > **统一图例**：蓝色=处理模块，青色=关键数据实体，黄色=持久化存储，紫色=外部系统/接口，深色=控制面；实线=业务数据流，虚线=配置/控制流，红色=异常、降级或报警分支。主方向统一为从左到右（`LR`）。
 >
@@ -437,6 +437,78 @@ flowchart LR
 
 验收重点：停源再恢复后能自动生成可解码的新 MP4 段；断流期间 `recording=false`；存储错误不触发网络重连；重连次数、恢复耗时和最近错误可观察；真实 V821 源与稳态场景需另行回归。
 
+## 第 19 页｜断流自恢复：故障和影响（12-24 可控源单轮对照）
+
+本页链路图把 A 录像链和 B 预览旁路分开画；故障动作明确为本机可控源停 60 秒再启动，不与断 Wi-Fi 或 12-19 V821 真源历史基线混轮。
+
+```mermaid
+flowchart LR
+    subgraph A["A 录像主链（remux，不转码）"]
+        S1["视频源（原 V821，本轮换本机可控源）"] --> RX["拉流线程 av_read_frame"] --> REC["recorder 写 MP4"] --> SEG[("MP4 分段文件")] --> ST["录像列表与回放"]
+    end
+    subgraph B["B 预览旁路（软解出 JPEG）"]
+        S2["同一输入码流包"] --> FG["frame_grabber 软解·节流"] --> MJ["MJPEG 编码（输入带 PTS）"] --> JC["最新 JPEG 缓存"] --> WEB["Web 预览 /stream"]
+    end
+    INJ["故障动作：本机 rtsp_test_server.py 停 60 秒再启动（非断 Wi-Fi/拔电）"] -.-> S1
+    OLD["旧版：状态仍报录制中 · 无新段 · 预览换一张后冻结"] -.-> SEG
+    NEW["候选版（单轮预验）：断流当秒未录制 · 封口旧段开新段 · 预览持续更新"] -.-> SEG
+    classDef process fill:#EAF0FF,stroke:#2F6BFF,color:#172B4D,stroke-width:1.5px;
+    classDef data fill:#E5F7F5,stroke:#0E9F9A,color:#172B4D,stroke-width:1.5px;
+    classDef storage fill:#FFF4DB,stroke:#D98B18,color:#172B4D,stroke-width:1.5px;
+    classDef external fill:#F0EBFF,stroke:#7656D6,color:#172B4D,stroke-width:1.5px;
+    classDef danger fill:#FDECEF,stroke:#D94B64,color:#172B4D,stroke-width:1.5px;
+    class RX,REC,ST,FG,MJ,WEB process; class JC data; class SEG storage; class S1,S2 external; class OLD,INJ danger; class NEW data;
+```
+
+## 第 20 页｜断流自恢复：日志定位与修复前后时序
+
+双泳道表达「拉流线程」与「录像器/MP4 段」各自的动作；JPEG 与首段为独立问题，不与主因混同。
+
+```mermaid
+flowchart LR
+    subgraph BEFORE["修复前（旧版）"]
+        direction TB
+        P1["拉流：av_read_frame 失败 break"] --> P2["收尾只关输入 avformat_close_input"] --> P3["重连 open_input 成功，复用旧 g_rec"] --> P4["新会话包写旧段，写错第 21 次再 break"]
+        M1["录像：旧段开着 ofmt≠NULL，无人调 close_segment"] --> M2["ofmt/header_written/waiting_key 未改，段起点仍旧"] --> M3["waiting_key=0，不挡非关键帧"] --> M4["muxer 拒收 DTS（旧值 ≥ 新值）→ 写失败 -1，recording=true"]
+        P2 -. 未通知录像器 .-> M2
+        P4 -. 写入 .-> M4
+    end
+    subgraph AFTER["修复后（候选版已落地）"]
+        direction TB
+        Q1["拉流：av_read_frame<0，read_failed=1"] --> Q2["关输入后调 recorder_input_session_end（read_failed 且运行中）"] --> Q3["保留 g_rec，重连输入"] --> Q4["包交录像器；本轮无写错重连"]
+        N1["录像：close_segment 写 trailer、关文件、清 ofmt/header_written、waiting_key=1、作废段基准"] --> N2["无打开段、回等关键帧"] --> N3["丢弃非关键帧，首个关键帧 open 新文件"] --> N4["单轮预验：旧段封口后可播，新段可解码"]
+        Q2 -. 触发封口 .-> N1
+        Q4 -. 关键帧到 .-> N3
+    end
+    J["JPEG 独立改动：编码器输入 pts = g_next_jpeg_pts++（不贴水印、不改网页、不重置编码器）"] -.-> Q4
+    T["首段基准独立改动：段内首个有效时间戳建基准（优先 PTS 退 DTS），修误切非修拒写"] -.-> N3
+    classDef process fill:#EAF0FF,stroke:#2F6BFF,color:#172B4D,stroke-width:1.5px;
+    classDef danger fill:#FDECEF,stroke:#D94B64,color:#172B4D,stroke-width:1.5px;
+    classDef success fill:#E8F6EE,stroke:#2C9A62,color:#2C9A62,stroke-width:1.5px;
+    classDef data fill:#E5F7F5,stroke:#0E9F9A,color:#172B4D,stroke-width:1.5px;
+    class P1,P2,P3,P4,M1,M2,M3,M4 danger; class Q1,Q2,Q3 process; class N1,N2,N3,Q4,N4 success; class J,T data;
+```
+
+## 第 21 页｜断流自恢复：单轮预验结果与边界（逻辑图）
+
+本页在 PPT 里用日志文本、表格与三张内嵌快照呈现；下面是结论与边界的对应关系。
+
+```mermaid
+flowchart LR
+    LOG["候选版 gateway.log：14:08:39 封口 → 14:09:05 新段 → 14:10:58 正常切下一段"] --> OK["单轮预验现象支持：续录、状态翻转、预览更新、首段时长恢复"]
+    PIC["三张不同时刻快照 MD5 不同 + Invalid pts = 0"] --> OK
+    TST["模块测试 6 用例退出码 0（其中 T6 观察型）"] --> OK
+    OK -. 不等于正式验收 .-> LIM["边界：未签收 AC01–AC09"]
+    LIM --> L1["12-19 168/8 是旧版真源停推流基线，其他真源轮次按工程交接单独判定"]
+    LIM --> L2["本页不验证纯 Wi-Fi 或源时间戳续涨的整机表现"]
+    LIM --> L3["S3 未做：cur_segment 残留旧名、单次写错状态未改、写错超限不封口、锁未补齐"]
+    LIM --> L4["断流发现延时约 40s、RTSP 转发时间戳、掉电恢复未优化"]
+    classDef process fill:#EAF0FF,stroke:#2F6BFF,color:#172B4D,stroke-width:1.5px;
+    classDef success fill:#E8F6EE,stroke:#2C9A62,color:#2C9A62,stroke-width:1.5px;
+    classDef danger fill:#FDECEF,stroke:#D94B64,color:#172B4D,stroke-width:1.5px;
+    class LOG,PIC,TST process; class OK success; class LIM,L1,L2,L3,L4 danger;
+```
+
 ## 数据流核对依据
 
 - `PROJECT_INTRO.md`：项目背景、端边云分工、模块职责、业务链路、接口与线程模型。
@@ -451,3 +523,4 @@ flowchart LR
 - `rtsp_server.c`：RTSP 信令、RTP/FU-A、TCP/UDP、发送失败处理与慢客户端边界。
 - `web.c` / `conf.c`：HTTP 路由、MJPEG、Range、事件/状态查询、配置校验、原子保存与热更新。
 - MQTT 仅存在配置字段，业务代码未消费，因此不作为已实现数据流绘制。
+- 第 19–21 页（2026-12-24，审阅副本）：当前候选源码 `stream_receiver.c`（`:185–190、194–212、226–235`）、`recorder.c`（`:66–83、225–243、264–352`）、`recorder.h`（`:34–42`）、`frame_grabber.c`（`:31、132–133、193–196`）；证据 `项目备考/EF-REC-01证据/2026-12-24_上板验证/`（README、两版 `gateway.log`/`stdout.log`/`sample.csv`/`status_raw.jsonl`/`file_checks.txt`/`module_tests_output.txt`）及 12-19 真源历史目录 `trial_140947_truesrc`。单轮预验不等于正式验收。

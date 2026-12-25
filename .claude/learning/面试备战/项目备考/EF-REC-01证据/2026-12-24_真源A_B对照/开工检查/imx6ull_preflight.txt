@@ -1,0 +1,53 @@
+=== board date / uptime / uname
+Thu Dec 24 16:45:57 CST 2026
+12251.39 10634.23
+Linux 100ask 4.9.88 #1 SMP PREEMPT Sun Jul 21 03:42:00 EDT 2024 armv7l GNU/Linux
+=== df / free
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       1.5G  686M  696M  50% /
+              total        used        free      shared  buff/cache   available
+Mem:            489         110         296           0          81         380
+Swap:             0           0           0
+=== gateway procs / listeners
+  571 hostapd -d /etc/hostapd/ef-board.conf
+  574 dnsmasq --interface=wlan0 --bind-interfaces --dhcp-authoritative --dhcp-range=192.168.50.10,192.168.50.200,255.255.255.0,12h --dhcp-host=38:2a:8c:0f:4f:6a,192.168.50.20 --dhcp-option=3,192.168.50.1 --dhcp-option=6,192.168.50.1 --no-resolv --log-dhcp --log-facility=/tmp/ef-dnsmasq.log --pid-file=/var/run/ef-dnsmasq.pid
+8080/8554 free
+=== im0 ip / ping v821
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 12.493/58.266/104.777 ms
+=== current gateway conf / binary / run.sh md5
+fb126a3af0acffcf3fecf22adb123afa  edgefusion_gateway
+5e1496ab98a90f212da3e8ae96a8b8d8  edgefusion_gateway.bak_20261224_5e1496ab
+f378e9f019ae98829b566f84edd56cf1  run.sh
+7c3051b41b09789b06cd279fe77061ed  gateway.conf
+296030c3773d00f70f92d27ab097272189377a7f774581e6a5b069f9dc93494b  edgefusion_gateway
+bf4999b8a0ab1b23f38b77304128229d1dcfb621cb373fe2691e6737a4931239  edgefusion_gateway.bak_20261224_5e1496ab
+e21745c604202345dadb324f0fb3c8db3924daeb26b62c3790c42bee0a100f98  gateway.conf
+=== existing recordings md5 (must stay untouched)
+53842d8fb0c18e41130ddd91b56f9c37  rec_20261218_212321_00.mp4
+2019c9b9e4c143e808a8b34cce09c0bd  rec_20261218_212439_01.mp4
+c60d6b224078d1d92e023f7907f1123d  rec_20261219_141009_00.mp4
+2162825804badff5cb2614af09079a61  rec_20261219_141156_01.mp4
+total 10192
+drwx------ 2 root root    4096 Dec 19 14:11 .
+drwx------ 7 root root    4096 Dec 24 14:11 ..
+-rw------- 1 root root 4842515 Dec 18 21:24 rec_20261218_212321_00.mp4
+-rw------- 1 root root 2100318 Dec 18 21:25 rec_20261218_212439_01.mp4
+-rw------- 1 root root 2195965 Dec 19 14:11 rec_20261219_141009_00.mp4
+-rw------- 1 root root 1280030 Dec 19 14:14 rec_20261219_141156_01.mp4
+logs:
+total 292
+drwx------ 2 root root  4096 Dec 19 15:20 .
+drwx------ 7 root root  4096 Dec 24 14:11 ..
+-rw------- 1 root root 16772 Dec 19 14:14 gateway.log
+-rw------- 1 root root  3157 Dec 19 14:09 gateway.log.prev
+-rw------- 1 root root 60870 Dec 24 14:11 gateway_testsrc.log
+-rw------- 1 root root 98316 Dec 19 14:14 stdout.log
+-rw------- 1 root root 92417 Dec 24 14:11 stdout_testsrc.log
+
+recordings_testsrc:
+total 8
+drwx------ 2 root root 4096 Dec 24 14:14 .
+drwx------ 7 root root 4096 Dec 24 14:11 ..
+=== tcp_rmem
+4096	87380	3979520

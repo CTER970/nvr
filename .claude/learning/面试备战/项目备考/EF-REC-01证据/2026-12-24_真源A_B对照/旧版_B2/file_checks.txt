@@ -1,0 +1,66 @@
+### 0) 段文件 md5 (2026-12-24 17:16:31)
+66f08cd23552be50914ad134a3694346  ./rec_20261224_171023_00.mp4
+592a48bdfe77451502b4d55119cd82fb  ./rec_20261224_171147_01.mp4
+2a5a3e93d9bb99d921b1b77547e78f37  ./rec_20261224_171442_02.mp4
+cc9bc4bb245f07606672a74f90b0149a  ./rec_20261224_171604_03.mp4
+
+### 1) 段文件清单 (2026-12-24 17:16:31)
+total 10392
+-rw------- 1 root root 4073335 2026-12-24 17:11:47.800001459 +0800 rec_20261224_171023_00.mp4
+-rw------- 1 root root 2598553 2026-12-24 17:14:42.180001480 +0800 rec_20261224_171147_01.mp4
+-rw------- 1 root root 3291983 2026-12-24 17:16:04.520001490 +0800 rec_20261224_171442_02.mp4
+-rw------- 1 root root  671287 2026-12-24 17:16:24.500001492 +0800 rec_20261224_171604_03.mp4
+
+### 2) 每段包数与封装时长（ffmpeg -c copy -f null，不解码）
+rec_20261224_171023_00.mp4  rc=0  frame=370  out_time=00:01:09.938744  size=4073335
+rec_20261224_171147_01.mp4  rc=0  frame=315  out_time=00:03:09.919356  size=2598553
+rec_20261224_171442_02.mp4  rc=0  frame=314  out_time=00:01:08.838900  size=3291983
+rec_20261224_171604_03.mp4  rc=0  frame=73  out_time=00:00:13.447833  size=671287
+
+### 3) 完整解码 rec_20261224_171023_00.mp4
+ffmpeg 退出码 0
+解码帧数: frame=333
+解码时长(媒体时间): out_time=00:01:06.450000
+警告/错误行数: 13
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x12d4900] cabac decode of qscale diff failed at 112 35
+[h264 @ 0x12d4900] error while decoding MB 112 35, bytestream 2547
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 2 times
+[h264 @ 0x12d4900] cabac decode of qscale diff failed at 118 35
+[h264 @ 0x12d4900] error while decoding MB 118 35, bytestream -3
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171023_00.mp4: corrupt decoded frame in stream 0
+第一帧存图: 20646 bytes
+
+### 3) 完整解码 rec_20261224_171147_01.mp4
+ffmpeg 退出码 0
+解码帧数: frame=158
+解码时长(媒体时间): out_time=00:03:09.950000
+警告/错误行数: 14
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171147_01.mp4: corrupt decoded frame in stream 0
+    Last message repeated 3 times
+[h264 @ 0x99b9c0] error while decoding MB 32 60, bytestream -9
+[h264 @ 0x99b9c0] data partitioning is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.
+[h264 @ 0x99b9c0] If you want to help, upload a sample of this file to ftp://upload.ffmpeg.org/incoming/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171147_01.mp4: corrupt decoded frame in stream 0
+    Last message repeated 4 times
+[h264 @ 0x99b9c0] cabac decode of qscale diff failed at 117 51
+第一帧存图: 4728 bytes
+
+### 3) 完整解码 rec_20261224_171442_02.mp4
+ffmpeg 退出码 0
+解码帧数: frame=280
+解码时长(媒体时间): out_time=00:01:08.900000
+警告/错误行数: 26
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0x1e5f30] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x1e5f30] error while decoding MB 0 2, bytestream 6255
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x1e5f30] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x1e5f30] error while decoding MB 0 36, bytestream 2603
+/root/efrec01_truesrc/runs/old_B2/recordings/rec_20261224_171442_02.mp4: corrupt decoded frame in stream 0
+第一帧存图: 20612 bytes
+
+### 4) 网关进程是否已退出、录像目录里还有没有被打开的文件
+(进程列表结束)

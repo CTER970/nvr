@@ -1,0 +1,22 @@
+{"ev": "precheck_ok", "pc_rel_s": 3.047, "pc_wall": "16:47:47.910", "board_df": "/dev/root       1.5G  686M  696M  50% /", "md5s": "5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gateway/edgefusion_gateway | 5e1496ab98a90f212da3e8ae96a8b8d8  /root/edgefusion/gateway/edgefusion_gateway.bak_20261224_5e1496ab | 7c3051b41b09789b06cd279fe77061ed  /root/edgefusion/gateway/gateway.conf | ", "v821_sample_pid": 275, "keeper_pid": "164", "stream_buf": ""}
+{"ev": "config_diff_only_paths", "pc_rel_s": 3.547, "pc_wall": "16:47:48.423", "diff_lines": ["storage_dir = /root/efrec01_truesrc/runs/old_A/recordings", "sqlite_db_path = /root/efrec01_truesrc/runs/old_A/events.db", "log_file = /root/efrec01_truesrc/runs/old_A/logs/gateway.log"]}
+{"ev": "gateway_started", "pc_rel_s": 11.844, "pc_wall": "16:47:56.714", "pid": "10613", "state": "ALIVE", "binary_md5": "5e1496ab98a90f212da3e8ae96a8b8d8"}
+{"ev": "cold_segment_first_seen", "pc_rel_s": 24.844, "pc_wall": "16:48:09.711", "name": "rec_20261224_164806_00.mp4"}
+{"ev": "segment_closed_observed", "pc_rel_s": 131.438, "pc_wall": "16:49:56.313", "name": "rec_20261224_164806_00.mp4", "size": 3418051, "total_closed": 1, "open_segments": "rec_20261224_164950_01.mp4"}
+{"ev": "baseline_ok", "pc_rel_s": 156.625, "pc_wall": "16:50:21.488", "closed": "rec_20261224_164806_00.mp4", "open_seg": "rec_20261224_164950_01.mp4", "open_age_s": 25.2, "closed_sizes": {"rec_20261224_164806_00.mp4": 3418051}, "baseline_snap_new_samples": 75, "last_wall": "16:50:19.131"}
+{"ev": "A_stop_cmd_begin", "pc_rel_s": 157.563, "pc_wall": "16:50:22.431", "old_sample_pid": 275, "board_uptime": 12514.85, "stop_window_s": 60}
+{"ev": "A_source_stopped_ack", "pc_rel_s": 161.594, "pc_wall": "16:50:26.466", "raw": "TARGET=275 | AFTER= | PS_KEEPER | 12493.04 10750.35", "board_uptime": 12518.89}
+{"ev": "A_first_av_read_frame_observed", "pc_rel_s": 168.063, "pc_wall": "16:50:32.926", "line": "28:[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连", "observed_mono_rel": 167.532, "board_uptime": 12525.35, "during_window": true}
+{"ev": "A_stop_window_end_restore_cmd", "pc_rel_s": 224.61, "pc_wall": "16:51:29.480", "elapsed_from_stop_ack_s": 63.828, "elapsed_from_cmd_s": 67.047}
+{"ev": "restore_v821_source", "pc_rel_s": 226.735, "pc_wall": "16:51:31.602", "reason": "window_end", "result": "PID=11591"}
+{"ev": "A_new_sample_pid", "pc_rel_s": 226.86, "pc_wall": "16:51:31.729", "new_sample_pid": 11591, "old_sample_pid": 275}
+{"ev": "T_ready_source_serving", "pc_rel_s": 227.438, "pc_wall": "16:51:32.315", "new_sample_pid": 11591, "old_sample_pid": 275, "board_uptime": 12584.74, "dt_from_restore_cmd_s": 0.125}
+{"ev": "A_post_restore_observe_begin", "pc_rel_s": 227.438, "pc_wall": "16:51:32.315", "observe_s": 150}
+{"ev": "A_gw_reconnect_open_input", "pc_rel_s": 234.11, "pc_wall": "16:51:38.987", "line": "66:[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps", "board_uptime": 12591.38}
+{"ev": "A_injection_summary_raw", "pc_rel_s": 385.36, "pc_wall": "16:54:10.225", "av_read_frame_count": 1, "first_av_read_frame": "28:[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连", "write_fail_lines": 334, "write_err_reconnect_lines": 16, "conn_fail_retry_lines": 18}
+{"ev": "gateway_open_mp4_fds_before_stop", "pc_rel_s": 385.954, "pc_wall": "16:54:10.829", "count": 1, "lines": ["l-wx------ 1 root root 64 Dec 24 16:48 10 -> /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4"]}
+{"ev": "gateway_sigint_sent", "pc_rel_s": 385.954, "pc_wall": "16:54:10.829", "pid": "10613"}
+{"ev": "gateway_stop_result", "pc_rel_s": 388.219, "pc_wall": "16:54:13.083", "state": "GONE", "dt_s": 2.27}
+{"ev": "board_file_checks_begin", "pc_rel_s": 394.282, "pc_wall": "16:54:19.154", "full_decode_segments": ["rec_20261224_164806_00.mp4", "rec_20261224_164950_01.mp4"]}
+{"ev": "board_file_checks_done", "pc_rel_s": 446.032, "pc_wall": "16:55:10.906"}
+{"ev": "pull_tar_begin", "pc_rel_s": 448.688, "pc_wall": "16:55:13.559"}

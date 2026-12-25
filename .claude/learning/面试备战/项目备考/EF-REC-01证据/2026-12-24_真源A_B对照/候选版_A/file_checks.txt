@@ -1,0 +1,66 @@
+### 0) 段文件 md5 (2026-12-24 17:25:18)
+ca6ea3741d5b70b332e12777b52a62d3  ./rec_20261224_171908_00.mp4
+296203a167b9e90e5d5e4eb581c002c4  ./rec_20261224_172049_01.mp4
+97b50b0e59221cdb0a13afacd3de959d  ./rec_20261224_172246_02.mp4
+2bc334d8b728a795c3491c769e506bb1  ./rec_20261224_172449_03.mp4
+
+### 1) 段文件清单 (2026-12-24 17:25:18)
+total 10256
+-rw------- 1 root root 4680472 2026-12-24 17:20:49.890001524 +0800 rec_20261224_171908_00.mp4
+-rw------- 1 root root 1535944 2026-12-24 17:21:38.640001530 +0800 rec_20261224_172049_01.mp4
+-rw------- 1 root root 3294389 2026-12-24 17:24:49.250001552 +0800 rec_20261224_172246_02.mp4
+-rw------- 1 root root  984615 2026-12-24 17:25:11.150001555 +0800 rec_20261224_172449_03.mp4
+
+### 2) 每段包数与封装时长（ffmpeg -c copy -f null，不解码）
+rec_20261224_171908_00.mp4  rc=0  frame=410  out_time=00:01:24.936344  size=4680472
+rec_20261224_172049_01.mp4  rc=0  frame=182  out_time=00:00:52.391556  size=1535944
+rec_20261224_172246_02.mp4  rc=0  frame=563  out_time=00:01:54.931489  size=3294389
+rec_20261224_172449_03.mp4  rc=0  frame=91  out_time=00:00:24.996000  size=984615
+
+### 3) 完整解码 rec_20261224_171908_00.mp4
+ffmpeg 退出码 0
+解码帧数: frame=330
+解码时长(媒体时间): out_time=00:01:25.000000
+警告/错误行数: 10
+[h264 @ 0x1f8e800] error while decoding MB 38 32, bytestream -13
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_171908_00.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x1f8e800] cabac decode of qscale diff failed at 56 65
+[h264 @ 0x1f8e800] error while decoding MB 56 65, bytestream 7085
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_171908_00.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0x1f8e800] cabac decode of qscale diff failed at 32 28
+[h264 @ 0x1f8e800] error while decoding MB 32 28, bytestream 3891
+第一帧存图: 21006 bytes
+
+### 3) 完整解码 rec_20261224_172049_01.mp4
+ffmpeg 退出码 0
+解码帧数: frame=139
+解码时长(媒体时间): out_time=00:00:52.450000
+警告/错误行数: 9
+[h264 @ 0x6541b0] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x6541b0] error while decoding MB 0 9, bytestream 7024
+[h264 @ 0x657ff0] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x657ff0] error while decoding MB 0 9, bytestream 7024
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4: corrupt decoded frame in stream 0
+    Last message repeated 6 times
+[h264 @ 0x657ff0] error while decoding MB 52 60, bytestream -7
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172049_01.mp4: corrupt decoded frame in stream 0
+第一帧存图: 4502 bytes
+
+### 3) 完整解码 rec_20261224_172246_02.mp4
+ffmpeg 退出码 0
+解码帧数: frame=410
+解码时长(媒体时间): out_time=00:01:50.550000
+警告/错误行数: 25
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4: corrupt decoded frame in stream 0
+[h264 @ 0x635150] left block unavailable for requested intra4x4 mode -1
+[h264 @ 0x635150] error while decoding MB 0 46, bytestream 1473
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4: corrupt decoded frame in stream 0
+    Last message repeated 1 times
+[h264 @ 0x635150] cabac decode of qscale diff failed at 27 1
+[h264 @ 0x635150] error while decoding MB 27 1, bytestream 7235
+/root/efrec01_truesrc/runs/cand_A/recordings/rec_20261224_172246_02.mp4: corrupt decoded frame in stream 0
+第一帧存图: 19381 bytes
+
+### 4) 网关进程是否已退出、录像目录里还有没有被打开的文件
+(进程列表结束)

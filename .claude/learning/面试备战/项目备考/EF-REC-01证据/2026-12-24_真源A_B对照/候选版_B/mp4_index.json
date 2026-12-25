@@ -1,0 +1,103 @@
+[
+  {
+    "file": "rec_20261224_172806_00.mp4",
+    "size_bytes": 2893669,
+    "mdat_brand_ok": true,
+    "timescale": 90000,
+    "mdhd_duration_units": 0,
+    "mdhd_duration_s": 0.0,
+    "stts_sample_count": 336,
+    "stts_media_duration_s": 107.8326,
+    "sample_size_fixed": 0,
+    "stsz_sample_count": 336,
+    "keyframe_count": 3,
+    "first_sample_is_key": true,
+    "first_five_key_indices": [
+      1,
+      101,
+      167
+    ],
+    "max_tfdt_step_deviation_s": 0.0,
+    "mp4_mode": "fragmented(moof/trun)",
+    "fragment_sample_count": 336,
+    "avg_fps_from_stts": 3.116,
+    "first_sample_dts_units": 0,
+    "first_sample_dts_s": 0.0,
+    "last_sample_dts_end_s": 107.8326
+  },
+  {
+    "file": "rec_20261224_172957_01.mp4",
+    "size_bytes": 1255636,
+    "mdat_brand_ok": true,
+    "timescale": 90000,
+    "mdhd_duration_units": 0,
+    "mdhd_duration_s": 0.0,
+    "stts_sample_count": 127,
+    "stts_media_duration_s": 134.9282,
+    "sample_size_fixed": 0,
+    "stsz_sample_count": 127,
+    "keyframe_count": 3,
+    "first_sample_is_key": true,
+    "first_five_key_indices": [
+      1,
+      48,
+      74
+    ],
+    "max_tfdt_step_deviation_s": 0.0,
+    "mp4_mode": "fragmented(moof/trun)",
+    "fragment_sample_count": 127,
+    "avg_fps_from_stts": 0.941,
+    "first_sample_dts_units": 0,
+    "first_sample_dts_s": 0.0,
+    "last_sample_dts_end_s": 134.928211
+  },
+  {
+    "file": "rec_20261224_173207_02.mp4",
+    "size_bytes": 2757132,
+    "mdat_brand_ok": true,
+    "timescale": 90000,
+    "mdhd_duration_units": 0,
+    "mdhd_duration_s": 0.0,
+    "stts_sample_count": 302,
+    "stts_media_duration_s": 69.9887,
+    "sample_size_fixed": 0,
+    "stsz_sample_count": 302,
+    "keyframe_count": 2,
+    "first_sample_is_key": true,
+    "first_five_key_indices": [
+      1,
+      217
+    ],
+    "max_tfdt_step_deviation_s": 0.0,
+    "mp4_mode": "fragmented(moof/trun)",
+    "fragment_sample_count": 302,
+    "avg_fps_from_stts": 4.315,
+    "first_sample_dts_units": 0,
+    "first_sample_dts_s": 0.0,
+    "last_sample_dts_end_s": 69.988689
+  },
+  {
+    "file": "rec_20261224_173329_03.mp4",
+    "size_bytes": 1494339,
+    "mdat_brand_ok": true,
+    "timescale": 90000,
+    "mdhd_duration_units": 0,
+    "mdhd_duration_s": 0.0,
+    "stts_sample_count": 182,
+    "stts_media_duration_s": 53.5414,
+    "sample_size_fixed": 0,
+    "stsz_sample_count": 182,
+    "keyframe_count": 1,
+    "first_sample_is_key": true,
+    "first_five_key_indices": [
+      1
+    ],
+    "max_tfdt_step_deviation_s": 0.0,
+    "mp4_mode": "fragmented(moof/trun)",
+    "fragment_sample_count": 182,
+    "avg_fps_from_stts": 3.399,
+    "first_sample_dts_units": 0,
+    "first_sample_dts_s": 0.0,
+    "last_sample_dts_end_s": 53.541389
+  }
+]

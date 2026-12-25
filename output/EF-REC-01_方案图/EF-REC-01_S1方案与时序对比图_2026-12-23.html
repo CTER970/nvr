@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>EF-REC-01 · S1 录像会话边界 · 方案与时序对比图</title>
+<style>
+  html,body{margin:0;padding:0;background:#f8fafc;}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#0f172a;}
+  .page{width:1640px;margin:0 auto;padding:26px 30px 60px;}
+  h1{font-size:27px;font-weight:800;margin:0 0 6px;letter-spacing:.4px;}
+  .sub{font-size:13.4px;color:#64748b;line-height:1.7;margin-bottom:18px;}
+  h2{font-size:19px;font-weight:800;margin:34px 0 10px;padding-left:11px;border-left:5px solid #2563eb;}
+  h3{font-size:15.5px;font-weight:700;margin:18px 0 8px;color:#1e293b;}
+  p{font-size:13.6px;line-height:1.78;color:#334155;margin:6px 0;}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.2px;background:#eef2f7;
+    border-radius:3px;padding:0 4px;color:#0f172a;}
+  .box{border-radius:10px;padding:10px 14px;border:1.6px solid #cbd5e1;background:#fff;
+    box-shadow:0 1px 3px rgba(15,23,42,.07);}
+  .loc{border:1.6px solid #93c5fd;background:#eff6ff;border-radius:10px;padding:12px 16px;}
+  .loc .t{font-weight:800;font-size:15px;color:#1d4ed8;margin-bottom:5px;}
+  .loc .b{font-size:13.2px;line-height:1.75;color:#1e3a8a;}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:12.8px;}
+  th,td{border:1px solid #dbe2ea;padding:8px 9px;vertical-align:top;line-height:1.62;}
+  th{background:#f1f5f9;font-weight:700;color:#0f172a;text-align:left;}
+  td.lane{background:#f8fafc;font-weight:700;width:128px;color:#0f172a;}
+  .num{font-weight:800;color:#2563eb;}
+  .bad{background:#fff1f2;}
+  .bad b{color:#9f1239;}
+  .good{background:#ecfdf5;}
+  .good b{color:#065f46;}
+  .keep{background:#f8fafc;color:#64748b;}
+  .tag{display:inline-block;border-radius:5px;padding:0 6px;font-size:11.6px;font-weight:700;margin-right:4px;}
+  .tA{background:#dcfce7;border:1px solid #86efac;color:#166534;}
+  .tB{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;}
+  .tC{background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;}
+  .tD{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;}
+  .tNew{background:#d1fae5;border:1px solid #34d399;color:#065f46;}
+  .tOld{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;}
+  .tKeep{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;}
+  .rec{outline:2px solid #10b981;}
+  .note{font-size:12.6px;color:#64748b;line-height:1.7;margin-top:8px;}
+  .chain{border:1.6px solid #fda4af;background:#fff1f2;border-radius:10px;padding:12px 16px;}
+  .chain .t{font-weight:800;color:#9f1239;font-size:14.6px;margin-bottom:6px;}
+  .chain .b{font-size:13.2px;color:#4c0519;line-height:1.8;}
+  .ok{border:1.6px solid #6ee7b7;background:#ecfdf5;border-radius:10px;padding:12px 16px;}
+  .ok .t{font-weight:800;color:#065f46;font-size:14.6px;margin-bottom:6px;}
+  .ok .b{font-size:13.2px;color:#064e3b;line-height:1.8;}
+  .canvas{position:relative;width:1600px;height:700px;background:#fff;border:1.6px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+  .abs{position:absolute;box-sizing:border-box;}
+  .mod{border-radius:10px;padding:10px 13px;border:1.6px solid #cbd5e1;background:#fff;}
+  .mod .t{font-weight:800;font-size:14px;margin-bottom:4px;}
+  .mod .b{font-size:12.4px;color:#334155;line-height:1.66;}
+  .blue{border-color:#60a5fa;background:#f5f9ff;} .blue .t{color:#1d4ed8;}
+  .green{border-color:#34d399;background:#f2fdf8;} .green .t{color:#047857;}
+  .amber{border-color:#f59e0b;background:#fffbeb;} .amber .t{color:#b45309;}
+  .slate{border-color:#94a3b8;background:#f8fafc;} .slate .t{color:#334155;}
+  .red{border-color:#fb7185;background:#fff1f2;} .red .t{color:#9f1239;}
+  .new{box-shadow:0 0 0 3px rgba(16,185,129,.28);}
+  .cap{font-size:12.4px;color:#64748b;margin-top:8px;line-height:1.7;}
+  .todo{border:1.8px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:13px 17px;}
+  .todo .t{font-weight:800;color:#b45309;font-size:15px;margin-bottom:6px;}
+  .todo .b{font-size:13.4px;color:#78350f;line-height:1.85;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>EF-REC-01 · S1 录像会话边界 · 候选方案与时序对比图</h1>
+  <div class="sub">
+    绘制日期 2026-12-23 · 全部行号对当前工作树实测（<code>stream_receiver.c</code>、<code>recorder.c</code>、<code>recorder.h</code> 全文已读）<br>
+    本图只覆盖 <b>S1</b>（已拍板范围：确认输入读失败 → 封口旧段 → 重连后等关键帧开新段）。S2 时间基准、S3 状态语义、S4 JPEG 不在本图内。
+  </div>
+
+  <!-- ================= §0 定位 ================= -->
+  <h2>0 · 现在站在七步的哪一步</h2>
+  <div class="loc">
+    <div class="t">第 6 步：选方案与画目标图（纸面确认，不写代码）</div>
+    <div class="b">
+      ① 钉现象 ✔（12-14 断流记录 F12）　② 画现状 ✔（12-22 四视图 + 范围数据流图）　③ 核对 ✔（12-23 你已走完 S1 相关路径并确认范围）<br>
+      ④ 定根因与范围 ✔（根因：断流收尾只关输入，recorder 的段状态没人动）　⑤ 定不变量与验收线 → 本图 §7　⑥ 选方案与画目标图 → 本图 §1–§6　⑦ 小步执行（等你拍板）<br>
+      <b>前置缺口</b>：S0 板端基线仍未建。方案与图可以先定，但不变量里「旧段封口后摘要不变」必须靠 S0 旧版对照 + S1 上板才能变成证据。
+    </div>
+  </div>
+
+  <!-- ================= §1 方案对比 ================= -->
+  <h2>1 · 四个候选方案（都只解决「断流前后不混写」这一件事）</h2>
+  <table>
+    <tr>
+      <th style="width:118px;">方案</th>
+      <th style="width:270px;">一句话做法</th>
+      <th>改动面</th>
+      <th style="width:180px;">旧段可解码性</th>
+      <th style="width:200px;">段文件语义</th>
+      <th style="width:200px;">状态字段影响</th>
+      <th style="width:210px;">风险 / 代价</th>
+    </tr>
+    <tr class="good">
+      <td><span class="tag tA">A 推荐</span><br>拉流线程显式封口</td>
+      <td>读失败出口处调用新增的 <code>recorder_close_segment(g_rec)</code>，封口旧段并回到「等关键帧」；recorder 对象保留，重连后等关键帧开新文件。</td>
+      <td>最小：<code>recorder.c</code> 新增 1 个 public 函数（包一层已有 <code>close_segment</code>），<code>stream_receiver.c</code> 只在读失败分支加 1 处调用；<code>recorder.h</code> 加 1 行声明。</td>
+      <td>好：走 <code>av_write_trailer</code> + <code>avio_closep</code>，旧段是完整收尾的 fMP4。</td>
+      <td>断流前、断流后是两个独立文件，段名不同，天然可区分会话。</td>
+      <td><code>ofmt=NULL</code>、<code>header_written=0</code> → <code>recording</code> 自动变 false；<code>waiting_key=1</code> 已有状态机直接复用。</td>
+      <td>需在 S1 内一并把 <code>ofmt</code>/<code>header_written</code> 的写入纳入 <code>mtx</code>（见 §7 风险 5）；写错超限出口按拍板不关段。</td>
+    </tr>
+    <tr>
+      <td><span class="tag tB">B</span><br>同文件续写 + 重定时间戳</td>
+      <td>不关段；重连后把新会话首包的时间戳平移到旧段末尾之后，继续写同一个文件。</td>
+      <td>中等：<code>recorder_write_packet</code> 需新增「会话基线偏移」状态，并在拉流线程通知会话切换。</td>
+      <td>好（文件从未中断）。</td>
+      <td>差：一个段文件里混进两段时间，中间是伪造的连续时间轴，值班员无法从段名看出断流。</td>
+      <td><code>ofmt</code>、<code>header_written</code> 都不变 → <code>recording</code> 在断流期间仍为 true，误报照旧。</td>
+      <td>与 R1「断流时收旧段」、AC03「旧段封口后摘要不变」的原话直接冲突；还要额外验证平移量对播放器的实际影响。</td>
+    </tr>
+    <tr>
+      <td><span class="tag tC">C</span><br>销毁并重建 recorder</td>
+      <td>读失败时 <code>recorder_destroy</code> + 置 <code>g_rec=NULL</code>，重连后走 <code>:138</code> 的 <code>recorder_create</code> 分支，相当于把重连当冷启动。</td>
+      <td>小但脏：<code>stream_receiver.c</code> 改 2 处；<code>recorder.c</code> 不用改。</td>
+      <td>好（<code>recorder_destroy</code> 内部就会 <code>close_segment</code>）。</td>
+      <td>段名里的序号会归零（<code>seg_index</code> 重置），新旧段可能撞名；<code>cleanup_disk</code> 会在重建时多跑一次。</td>
+      <td>重建前 <code>g_rec=NULL</code> → <code>stream_receiver_get_status</code> 读不到 recorder，<code>recording</code> 变 false，方向对但语义变成「录像器不存在」。</td>
+      <td>与 17 号 S1「保留录像器对象，不改变最终释放职责」的原话冲突；<code>recorder_create</code> 失败还会让拉流线程直接退出（<code>:140–145</code>）。</td>
+    </tr>
+    <tr>
+      <td><span class="tag tD">D</span><br>recorder 自己检测时间戳回退</td>
+      <td>不通知会话切换；<code>recorder_write_packet</code> 发现本包 <code>ts</code> 小于上一包就自己封口重开。</td>
+      <td>中等：<code>recorder.c</code> 新增「上一包时间戳」状态与判定分支。</td>
+      <td>好。</td>
+      <td>只在源重启（时间戳归零）时生效；仅网络断、时间戳继续涨的情况检测不到，仍会静默并入旧段。</td>
+      <td>同上，方向对。</td>
+      <td>把「会话边界」这种应由上游明确告知的事件，改成靠数据猜测；覆盖不全且不可解释，直接违反 S1「拉流模块负责触发」的分层约定。</td>
+    </tr>
+  </table>
+  <div class="note">
+    选 A 的理由：与 R1、AC03 的原话一致（断流时收旧段、旧段封口后摘要不变）；改动面最小且全部落在已读过的两处代码；旧状态机已经自带「回到等关键帧」，不需要新状态；失败去向清晰（关段失败只打日志，与现有 <code>close_segment</code> 行为一致）。B/C/D 各有一条与任务书原话或分层约定冲突的硬伤。
+  </div>
+
+  <!-- ================= §2 现状时序 ================= -->
+  <h2>2 · 现状时序（未改动）· 一次断流把旧段拖到新会话里</h2>
+  <table>
+    <tr>
+      <th style="width:128px;">泳道</th>
+      <th style="width:16%;">① 稳定录像</th>
+      <th style="width:16%;">② 源中断</th>
+      <th style="width:16%;">③ 断流收尾</th>
+      <th style="width:16%;">④ 重连成功</th>
+      <th style="width:18%;">⑤ 新会话首个关键帧</th>
+      <th style="width:18%;">⑥ 后果</th>
+    </tr>
+    <tr>
+      <td class="lane">视频源</td>
+      <td>正常推 H.264 包，时间戳从 0 起递增</td>
+      <td class="bad">停发 / 断网</td>
+      <td>—</td>
+      <td>源重启或恢复，时间戳<b>从头计</b>（或继续涨）</td>
+      <td>发出新会话首包</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td class="lane">拉流线程<br><code>stream_receiver.c</code></td>
+      <td><code>:178</code> 取包 → <code>:191</code> 交录像 → <code>:198</code> 抽帧 → <code>:202</code> 转发</td>
+      <td class="bad"><code>:179–183</code> <code>av_read_frame</code> 返回负值，<b>直接 break</b>，只打日志</td>
+      <td class="bad"><code>:211</code> <code>g_ic=NULL</code> → <code>:212</code> <code>avformat_close_input</code> → <code>:214–217</code> 睡 <code>rtsp_reconnect_s</code> 秒<br><b>全程没有调用 recorder 的任何函数</b></td>
+      <td><code>:129</code> 打开成功 → <code>:134</code> <code>g_ic=ic</code><br><code>:138</code> <code>if(!g_rec)</code> 为假 → <b>沿用旧 recorder</b></td>
+      <td><code>:191</code> 把新包交给同一个 recorder</td>
+      <td class="bad"><code>:192</code> 写错累计到第 21 次 → break → 又一次重连（历史日志 462 次 = 22 × 21）</td>
+    </tr>
+    <tr>
+      <td class="lane">录像器对象<br><code>recorder.c</code></td>
+      <td><code>ofmt≠NULL</code>、<code>header_written=1</code>、<code>waiting_key=0</code>，<code>seg_start_ts</code> = 旧会话起点</td>
+      <td class="keep">无人读写，状态原样冻结</td>
+      <td class="bad"><code>ofmt</code>、<code>header_written</code>、<code>waiting_key</code>、<code>cur_path</code> <b>一个都没改</b></td>
+      <td class="keep">仍是断流前那份状态</td>
+      <td class="bad"><code>:263</code> <code>waiting_key=0</code> 不拦；<code>:275</code> 段龄用旧 <code>seg_start_ts</code> 比新 <code>ts</code>（源重启时为负 → 不切段）；<code>:311</code> <b>写进旧段 A</b></td>
+      <td class="bad"><code>:319–322</code> 写失败只打日志、返回 -1，<b>不改任何状态字段</b></td>
+    </tr>
+    <tr>
+      <td class="lane">段文件与<br>对外状态</td>
+      <td>段 A 正常增长；<code>/api/status</code> 报 <code>recording=true</code></td>
+      <td class="bad">段 A 的 fd <b>仍打开</b>，未写 trailer</td>
+      <td class="bad">断流 6/30/60 秒均报 <code>connected=false</code>、<code>recording=true</code>（<code>recorder.c:225</code> 只看 <code>ofmt</code> 与 <code>header_written</code>）</td>
+      <td class="keep">同上，状态不变</td>
+      <td class="bad">情况①源重启：muxer 拒收（时间戳回退）→ 段 A 停在断流前<br>情况②仅断网：新包<b>静默并入段 A</b>，段内出现空档</td>
+      <td class="bad">值班员看到「录制中」，实际没有可用的恢复后录像（F12）</td>
+    </tr>
+  </table>
+  <div class="note">
+    红格 = 这一步是问题所在。整条链上真正的缺陷只有一个：<b>③ 断流收尾没有通知录像器</b>，导致 ④⑤ 沿用了一个「还以为自己在录旧段」的录像器。
+  </div>
+
+  <!-- ================= §3 改进后时序 ================= -->
+  <h2>3 · 改进后时序（方案 A）· 只在 ②③ 之间插一次封口</h2>
+  <table>
+    <tr>
+      <th style="width:128px;">泳道</th>
+      <th style="width:16%;">① 稳定录像</th>
+      <th style="width:16%;">② 源中断</th>
+      <th style="width:17%;">③ <b>新增</b>：封口旧段</th>
+      <th style="width:16%;">④ 断流收尾</th>
+      <th style="width:17%;">⑤ 重连后首个关键帧</th>
+      <th style="width:18%;">⑥ 结果</th>
+    </tr>
+    <tr>
+      <td class="lane">视频源</td>
+      <td>同现状</td>
+      <td class="bad">停发 / 断网</td>
+      <td>—</td>
+      <td>—</td>
+      <td>发出新会话首包</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td class="lane">拉流线程<br><code>stream_receiver.c</code></td>
+      <td>同现状</td>
+      <td><code>:179–183</code> 读失败，<b>break 之前</b>先关段</td>
+      <td class="good"><span class="tag tNew">新增</span>在读失败分支内调用 <code>recorder_close_segment(g_rec)</code>，<b>仅此一处</b>；写错超限 <code>:192</code> 与停机 <code>:177</code> 两个出口<b>不加</b></td>
+      <td><code>:211–217</code> 关输入、睡 3 秒，与现状完全相同</td>
+      <td><code>:138</code> <code>g_rec</code> 非空 → <b>仍沿用同一个 recorder 对象</b>（不新建）</td>
+      <td>无异常重连：<code>:192</code> 的写错计数不再被时间戳回退喂爆</td>
+    </tr>
+    <tr>
+      <td class="lane">录像器对象<br><code>recorder.c</code></td>
+      <td>同现状</td>
+      <td class="keep">状态冻结</td>
+      <td class="good"><span class="tag tNew">新增入口</span>内部就是已有的 <code>close_segment</code>（<code>:64–79</code>）：<code>av_write_trailer</code> → <code>avio_closep</code> → <code>avformat_free_context</code> → <code>ofmt=NULL</code>、<code>ost=NULL</code>、<code>header_written=0</code>、<code>waiting_key=1</code></td>
+      <td class="keep">保持「无打开段 + 等关键帧」</td>
+      <td class="good"><code>:263</code> <code>waiting_key=1</code>：非关键帧丢弃（<code>:264</code>）；关键帧到达且 <code>ofmt==NULL</code> → <code>:267</code> <code>open_segment</code> 开<b>新段 B</b>，<code>:268</code> <code>seg_start_ts</code> = 新会话首包时间戳</td>
+      <td class="good">段龄从新起点算，时间戳回退问题随旧段一起消失</td>
+    </tr>
+    <tr>
+      <td class="lane">段文件与<br>对外状态</td>
+      <td>同现状</td>
+      <td>—</td>
+      <td class="good">段 A <b>封口并关闭 fd</b>，此后不再被写入，摘要不变</td>
+      <td class="good"><code>ofmt=NULL</code> → <code>recorder.c:225</code> 判 <code>recording=false</code>，如实反映「当前没有录像在写」</td>
+      <td class="good">已连接但首包未写：仍 <code>recording=false</code>；首包写入后 <code>header_written=1</code> → 变 true，段名指向新段 B</td>
+      <td class="good">断流前、断流后是两个独立可解码的段文件，段名可区分会话</td>
+    </tr>
+  </table>
+  <div class="note">
+    绿格 = 改动直接落点。整条链上只多了 <b>一次函数调用</b>，其余全靠已有的 <code>waiting_key</code> 状态机自然衔接；<code>recording</code> 的正确性是「顺带」得到的，因为 <code>recorder.c:225</code> 本来就只看 <code>ofmt</code> 与 <code>header_written</code>。
+  </div>
+
+  <!-- ================= §4 差异对照 ================= -->
+  <h2>4 · 步骤级差异对照：为什么这一处改动就够</h2>
+  <table>
+    <tr>
+      <th style="width:150px;">环节</th>
+      <th style="width:330px;">现状</th>
+      <th style="width:330px;">方案 A 之后</th>
+      <th>为什么能解决问题</th>
+    </tr>
+    <tr>
+      <td>断流发生的那一刻</td>
+      <td>只把 <code>av_read_frame</code> 的负值当成「连接断了」，录像器完全不知情</td>
+      <td>同一个分支里，先告诉录像器「本轮输入已结束」，再 break</td>
+      <td>录像器的段生命周期必须由「输入会话结束」驱动；把事件放在唯一能确认读失败的地点，触发时机最准确，也不会误伤正常切段</td>
+    </tr>
+    <tr>
+      <td>旧段文件</td>
+      <td>fd 一直打开、trailer 不写，进程重启或写满前一直是「半截文件」</td>
+      <td>当场写 trailer、关文件、释放输出上下文，段 A 定型</td>
+      <td>fMP4（<code>+frag_keyframe+empty_moov</code>）本来就降低了「没写 trailer」时的可恢复性，但正式封口才是完整文件；AC03 要的就是「旧段封口后摘要不变」</td>
+    </tr>
+    <tr>
+      <td>重连后的第一包</td>
+      <td><code>waiting_key=0</code>，任何包都直接进旧段</td>
+      <td><code>waiting_key=1</code>，非关键帧丢弃，关键帧才开新段</td>
+      <td>新段必须从可独立解码的关键帧开始，这本来就是 <code>:263–264</code> 的既有规则；S1 只是让这条规则在重连后重新生效</td>
+    </tr>
+    <tr>
+      <td>段龄判定</td>
+      <td>新会话 <code>ts</code> 与旧 <code>seg_start_ts</code> 相减，源重启时为负 → 既不切段也写不进去</td>
+      <td>新段 <code>seg_start_ts</code> = 新会话首包时间戳，段龄从 0 起算</td>
+      <td>两个会话的时间轴不再相减，12-14 记录里「322626001 ≥ 6000」这类 muxer 拒收的根因被切断</td>
+    </tr>
+    <tr>
+      <td>对外状态</td>
+      <td><code>recording=true</code>（<code>ofmt</code>、<code>header_written</code> 都没人改）</td>
+      <td>关段后两个字段都被清 → <code>recording=false</code>；首包写入后回 true</td>
+      <td>状态语义不用新造字段：<code>recording</code> 的定义（段已打开且文件头已写入）本来就等价于「正在写」，只是以前没人去清它</td>
+    </tr>
+    <tr>
+      <td>写错超限出口</td>
+      <td><code>:192</code> 第 21 次写错 break 后同样不关段</td>
+      <td class="keep">按已拍板范围<b>不动</b>，仍不关段</td>
+      <td>写错是存储侧问题，不是会话边界问题；它的处置归 R4-B / S3。S1 只做一件事，避免把两种失败混成一个事件</td>
+    </tr>
+    <tr>
+      <td>正常停机</td>
+      <td><code>recorder_destroy</code>（<code>recorder.c:208</code>）关段</td>
+      <td class="keep">不变，仍由 <code>recorder_destroy</code> 唯一负责</td>
+      <td>停机路径本来就有关段动作，S1 不新增、不重复；<code>close_segment</code> 首行 <code>if(!r->ofmt) return;</code> 也保证重复调用安全</td>
+    </tr>
+  </table>
+
+  <!-- ================= §5 框架结构图 ================= -->
+  <h2>5 · 框架结构图：线程、所有权与改动落点</h2>
+  <div class="canvas">
+    <svg width="1600" height="700" style="position:absolute;left:0;top:0;">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#64748b"/>
+        </marker>
+        <marker id="arg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#059669"/>
+        </marker>
+        <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#e11d48"/>
+        </marker>
+      </defs>
+      <!-- 拉流线程 → recorder 写包 -->
+      <line x1="470" y1="215" x2="570" y2="215" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- 拉流线程 → recorder 新增封口 -->
+      <line x1="470" y1="330" x2="570" y2="330" stroke="#059669" stroke-width="2.6" marker-end="url(#arg)"/>
+      <!-- recorder → 文件 -->
+      <line x1="1060" y1="190" x2="1150" y2="190" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- recorder → 状态 -->
+      <line x1="1060" y1="400" x2="1150" y2="400" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- web 线程 → recorder 读状态 -->
+      <line x1="760" y1="560" x2="760" y2="470" stroke="#64748b" stroke-width="2" marker-end="url(#ar)"/>
+    </svg>
+
+    <div class="abs" style="left:30px;top:18px;width:1540px;">
+      <div style="font-size:18px;font-weight:800;">线程与所有权（实线箭头 = 调用方向；绿线 = S1 新增）</div>
+      <div style="font-size:12.6px;color:#64748b;margin-top:2px;">录像器对象 <code>g_rec</code> 的所有权始终归 <code>stream_receiver.c</code>：首次连上创建一次（<code>:139</code>）、<code>stream_receiver_stop</code> 销毁一次（<code>:256</code>）；中间重连沿用同一个对象 —— S1 不改这条</div>
+    </div>
+
+    <!-- 拉流线程 -->
+    <div class="abs mod blue" style="left:40px;top:90px;width:430px;height:370px;">
+      <div class="t">拉流线程 · receiver_thread（stream_receiver.c:111–221）</div>
+      <div class="b">全链路唯一的 AVPacket 生产者；每个视频包按固定顺序串行借用给三家：</div>
+      <div class="b" style="margin-top:5px;">① <code>:191</code> <code>recorder_write_packet</code>（主线）</div>
+      <div class="b">② <code>:198</code> <code>frame_grabber_feed</code>（抽帧旁路）</div>
+      <div class="b">③ <code>:202</code> <code>rtsp_server_on_packet</code>（转发旁路）</div>
+      <div class="b" style="margin-top:6px;"><b>离开取包循环的三个出口</b></div>
+      <div class="b">· 读失败 <code>:179–183</code> → <b>S1 在这里加关段</b></div>
+      <div class="b">· 写错超限 <code>:192</code> → <span class="tag tKeep">不动</span></div>
+      <div class="b">· 停机 <code>:177</code>（<code>g_running=0</code>）→ <span class="tag tKeep">不动</span>，由 <code>recorder_destroy</code> 收</div>
+      <div class="b" style="margin-top:6px;">收尾段 <code>:209–217</code>：<code>g_ic=NULL</code> → 关输入 → 睡 <code>rtsp_reconnect_s</code> 秒 → 回 <code>:124</code> 重连</div>
+    </div>
+
+    <!-- recorder -->
+    <div class="abs mod green" style="left:570px;top:90px;width:490px;height:370px;">
+      <div class="t">录像器对象 · struct recorder（recorder.c:33–46）</div>
+      <div class="b">段开关状态：<code>ofmt</code> / <code>ost</code> / <code>header_written</code> / <code>waiting_key</code> / <code>cur_path</code> / <code>seg_start_ts</code>；写者<b>只有拉流线程</b></div>
+      <div class="b" style="margin-top:5px;">已有函数：<code>recorder_write_packet</code>（<code>:258–323</code>）、<code>close_segment</code>（<code>:64–79</code>，static）、<code>open_segment</code>（<code>:87–131</code>，static）、<code>recorder_destroy</code>（<code>:205</code>）</div>
+      <div class="b" style="margin-top:8px;padding:8px 10px;border:1.6px dashed #10b981;border-radius:8px;background:#ecfdf5;">
+        <span class="tag tNew">S1 新增</span><b><code>recorder_close_segment(recorder_t *r)</code></b><br>
+        <span style="font-size:12.2px;">public 薄封装，内部直接调用已有的 <code>close_segment</code>；<code>recorder.h</code> 加一行声明。调用者只有拉流线程的读失败分支一处。</span>
+      </div>
+      <div class="b" style="margin-top:8px;padding:8px 10px;border:1.6px dashed #f59e0b;border-radius:8px;background:#fffbeb;">
+        <span class="tag tB">S1 内一并做</span><b>状态写侧纳入 <code>mtx</code></b><br>
+        <span style="font-size:12.2px;"><code>recorder_get_status</code>（<code>:224–232</code>）在 web 线程持锁读 <code>ofmt</code> / <code>header_written</code> / <code>cur_path</code>，而写侧目前<b>不持锁</b>。S1 新增了「在读失败时改这些字段」的路径，属于 17 号 §2.1 要求「改动新增或加重的并发问题必须在本步验证」。</span>
+      </div>
+    </div>
+
+    <!-- 文件 -->
+    <div class="abs mod slate" style="left:1150px;top:90px;width:410px;height:200px;">
+      <div class="t">段文件（录像目录 · fragmented MP4）</div>
+      <div class="b">现状：断流后旧段 A 的 fd 一直打开、trailer 不写，进程内 <code>/proc/&lt;PID&gt;/fd</code> 可见</div>
+      <div class="b" style="margin-top:5px;color:#047857;"><b>S1 之后</b>：读失败即封口，fd 关闭，段 A 定型且摘要不变；新会话关键帧到来时开<b>新段 B</b>（<code>make_path</code> 取当前墙钟 + <code>seg_index%100</code>）</div>
+    </div>
+
+    <!-- 对外状态 -->
+    <div class="abs mod amber" style="left:1150px;top:320px;width:410px;height:140px;">
+      <div class="t">对外状态 · /api/status</div>
+      <div class="b"><code>recording</code> = <code>ofmt≠NULL &amp;&amp; header_written</code>（<code>recorder.c:225</code>）</div>
+      <div class="b" style="margin-top:4px;color:#047857;"><b>S1 之后</b>：断流即 false、已连接等关键帧仍 false、首包写入后回 true —— 与 17 号 §3 的四行状态表一致（完整语义与并发安全归 S3）</div>
+    </div>
+
+    <!-- web 线程 -->
+    <div class="abs mod slate" style="left:570px;top:560px;width:490px;height:110px;">
+      <div class="t">web 连接线程（web.c 的 serve_status）</div>
+      <div class="b">每个 <code>GET /api/status</code> 调 <code>stream_receiver_get_status</code> → <code>recorder_get_status</code>，持 <code>r->mtx</code> 读快照</div>
+      <div class="b">S1 <b>不改</b>该线程，也不改接口字段与类型</div>
+    </div>
+
+    <div class="abs" style="left:40px;top:560px;width:490px;height:110px;">
+      <div class="mod red" style="height:110px;">
+        <div class="t">本次不动（越界即返工）</div>
+        <div class="b">写错重试策略 <code>:192</code>、时间戳缺失 <code>:189</code>、正常切段 <code>recorder.c:275</code>、<code>cleanup_disk</code>、<code>frame_grabber</code>、<code>rtsp_server</code>、<code>recorder_destroy</code> 的最终释放职责</div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">
+    读法：左列是唯一的生产者线程，中列是它持有的录像器对象，右列是这个对象的两个外部可见后果（文件、状态）。S1 的全部改动 = 中列里新增的一个绿色入口 + 左列读失败分支里的一次调用 + 中列的锁范围修正；其余格子一个都不碰。
+  </div>
+
+  <!-- ================= §6 因果链 ================= -->
+  <h2>6 · 因果链：从现象到「为什么这样改就够」</h2>
+  <div class="chain">
+    <div class="t">现状的因果链（每一步都能定位到行）</div>
+    <div class="b">
+      源中断 → <code>av_read_frame</code> 返回负值（<code>stream_receiver.c:178–183</code>）→ 收尾只关输入（<code>:211–212</code>），recorder 的 <code>ofmt</code>/<code>header_written</code>/<code>waiting_key</code> 无人改 → 重连后 <code>:138</code> 沿用同一个 recorder → 新会话首包面对的是「<code>waiting_key=0</code>、段还开着」的录像器 → <code>recorder.c:311</code> 把新包写进旧段；源重启时间戳归零时，<code>:275</code> 段龄为负不切段、muxer 拒收，<code>:319–322</code> 写失败只打日志不改状态 → <code>:192</code> 累计 21 次触发异常重连，历史记录 462 次 = 22 × 21 → 值班员全程看到 <code>recording=true</code>（<code>recorder.c:225</code>），恢复后的有效录像并不存在（F12）。
+    </div>
+  </div>
+  <div class="ok" style="margin-top:12px;">
+    <div class="t">方案 A 切断的位置</div>
+    <div class="b">
+      在链条第 3 环（收尾只关输入）处插入一次 <code>recorder_close_segment</code>：<code>close_segment</code> 把 <code>ofmt</code>、<code>header_written</code> 清零并把 <code>waiting_key</code> 置 1（<code>recorder.c:75–78</code>）→ 后续每一环的输入条件都变了：重连后 <code>waiting_key=1</code>，非关键帧被 <code>:264</code> 丢弃、关键帧才在 <code>:267</code> 开新段；新段 <code>seg_start_ts</code> 取新会话首包时间戳，段龄不再为负；<code>recording</code> 因 <code>ofmt=NULL</code> 自动为 false。<br>
+      也就是说：<b>只改一个「事件通知」，其余全部由已有状态机完成</b> —— 这正是它改动面最小、失败去向最清晰的原因。
+    </div>
+  </div>
+
+  <!-- ================= §7 不变量 / 风险 ================= -->
+  <h2>7 · 不变量、不动项、风险与待证</h2>
+  <h3>7.1 不变量（先于方案，每条对应一个测试）</h3>
+  <table>
+    <tr><th style="width:60px;">#</th><th style="width:430px;">不变量</th><th>对应测试 / 证据</th></tr>
+    <tr><td class="num">I1</td><td>任何时刻 <code>ofmt≠NULL</code> ⟺ 有段正在写；关段后 <code>ofmt=NULL</code>、<code>ost=NULL</code>、<code>header_written=0</code>、<code>waiting_key=1</code></td><td>模块测试：未开段时调用封口、连续调用两次封口，均不得崩溃也不得改变状态（<code>close_segment</code> 首行 <code>if(!r->ofmt) return;</code>）</td></tr>
+    <tr><td class="num">I2</td><td>录像器对象在拉流线程存续期间只创建一次、只销毁一次，S1 不新增 create/destroy</td><td>代码评审 + 断流前后 <code>g_rec</code> 指针不变；<code>seg_index</code> 不归零</td></tr>
+    <tr><td class="num">I3</td><td>任何段的第一包必须是关键帧（含重连后的新段）</td><td>模块测试：先送非关键帧再送关键帧，验证段文件在关键帧处才出现</td></tr>
+    <tr><td class="num">I4</td><td>读失败封口后，旧段文件不再被写入，摘要不变</td><td>S0 旧版对照 + S1 上板：封口前后 <code>md5sum</code>，并核对 <code>/proc/&lt;PID&gt;/fd</code> 中旧段已消失</td></tr>
+    <tr><td class="num">I5</td><td>正常停机仍由 <code>recorder_destroy</code> 唯一关段，S1 不新增第二次</td><td>代码评审：<code>close_segment</code> 的调用者仍只有 <code>recorder.c:208</code>（destroy）、<code>:276</code>（切段）和新增的薄封装</td></tr>
+  </table>
+
+  <h3>7.2 本次不动（越界即返工）</h3>
+  <p>
+    写错重试策略与阈值（<code>stream_receiver.c:192</code>）、时间戳缺失与换算（<code>:189</code>）、段龄判定（<code>recorder.c:268、275</code>）、正常切段、<code>cleanup_disk</code>、<code>recorder_get_status</code> 的字段与类型、<code>frame_grabber</code>、<code>rtsp_server</code>、<code>recorder_destroy</code> 的最终释放职责。这些分别归 S2 / S3 / S4 与 R4-B。
+  </p>
+
+  <h3>7.3 风险与待证（不猜，交给实验）</h3>
+  <table>
+    <tr><th style="width:60px;">#</th><th style="width:400px;">风险 / 未知</th><th style="width:200px;">归属</th><th>怎么变成证据</th></tr>
+    <tr><td class="num">1</td><td>fMP4（<code>+frag_keyframe+empty_moov+default_base_moof</code>）在 <code>av_write_trailer</code> 成功时旧段的实际可解码性</td><td>S1 上板</td><td>封口后的段 A 全量解码计数 + 抽帧目视</td></tr>
+    <tr><td class="num">2</td><td><code>av_write_trailer</code> 返回非 0 时旧段尾部完整度（现有 <code>close_segment</code> 只打日志继续）</td><td>S1 记录，S3 处置</td><td>失败注入或磁盘压力下观察；S1 不改策略，只登记现象</td></tr>
+    <tr><td class="num">3</td><td>写错超限出口（<code>:192</code>）按拍板不关段，若写错本身由旧段引起，该出口仍会留下未封口段</td><td>已知边界 → R4-B / S3</td><td>写错注入（B1）驱动真实分支后观察</td></tr>
+    <tr><td class="num">4</td><td>状态竞争：<code>recorder_get_status</code> 持 <code>mtx</code> 读 <code>ofmt</code>/<code>header_written</code>/<code>cur_path</code>，写侧不持锁；S1 新增了读失败时改这些字段的路径</td><td><b>S1 内必须一并处理</b></td><td>把写侧对这三个字段的修改纳入 <code>mtx</code>；单查询端预跑 + 代码评审（AC05 完整验证留正式回归）</td></tr>
+    <tr><td class="num">5</td><td><code>close_segment</code> 不清 <code>cur_path</code>，断流期间 <code>cur_segment</code> 仍带旧段名（<code>recording=false</code> 已满足 17 号 §3「不得展示为正在写入的段」）</td><td>S3 决定是否清名</td><td>S1 只保证 <code>recording</code> 正确，不动字段语义</td></tr>
+    <tr><td class="num">6</td><td>时间戳「继续涨」的断网场景下，现状是否真的静默并入旧段，仍只有代码推断</td><td>S0 对照</td><td>用时间戳续涨的可控源跑一轮旧版，直接判定</td></tr>
+  </table>
+
+  <!-- ================= §8 待办 ================= -->
+  <h2>8 · 你现在要做的事</h2>
+  <div class="todo">
+    <div class="t">三件拍板 + 一件采证</div>
+    <div class="b">
+      <b>拍板 1</b>　方案是否定为 A（拉流线程读失败出口显式封口）。<br>
+      <b>拍板 2</b>　风险 4 的锁范围修正是否纳入 S1（我建议纳入：17 号 §2.1 明确要求「改动新增或加重的并发问题必须在本步验证，不能留给后一步」）。<br>
+      <b>拍板 3</b>　风险 5（断流期间 <code>cur_segment</code> 是否保留旧段名）是否按「S1 不动、留给 S3」处理。<br>
+      <b>采证</b>　按 D2 段 3 跑一次旧版断流对照：留 <code>av_read_frame</code> 失败原文、同一 PID 下旧 MP4 仍打开的 <code>/proc/&lt;PID&gt;/fd</code> 证据、恢复后旧段摘要。<br>
+      拍板完成后我给出 S1 的最小 diff 与模块测试程序（未开段 / 重复收尾 / 先非关键帧后关键帧），你编译上板验证。
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

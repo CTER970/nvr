@@ -1,0 +1,55 @@
+== 事件（开机秒 / 墙钟）
+  2466.34   14:02:52  start label=new binary_md5=fb126a3af0acffcf3fecf22adb123afa
+  2468.10   14:02:54  source_ready pid=4336
+  2468.16   14:02:54  gateway_start pid=4353
+  2742.28   14:07:28  segment_open_observed name=rec_20261224_140728_02.mp4  closed_before=2
+  2772.62   14:07:59  mid_segment_reached closed=2 open=rec_20261224_140728_02.mp4  open_age_s=30
+  2772.73   14:07:59  stop_source pid=4336 is_test_src=yes
+  2832.88   14:08:59  source_stopped_60s_passed src_alive=no
+  2834.61   14:09:01  source_ready_again pid=9670
+  2984.72   14:11:31  gateway_stop pid=4353 open_fds_at_stop=1
+  2985.35   14:11:31  gateway_gone alive=no
+  2987.51   14:11:33  stop_source_final pid=9670
+  2988.67   14:11:35  end
+采样行数 515（每秒一行）
+
+== 停源那一刻（开机秒 2772.73）网关正开着的段: rec_20261224_140728_02.mp4
+
+== 状态采样里发生变化的那几秒（开机秒 / 墙钟 / 连接 / 录制 / 当前段 / 正开着的段）
+    2471.53 14:02:57  connected=True  recording=True  cur=rec_20261224_140256_00.mp4  open=[rec_20261224_140256_00.mp4]
+    2608.53 14:05:14  connected=True  recording=True  cur=rec_20261224_140514_01.mp4  open=[rec_20261224_140514_01.mp4]
+    2742.53 14:07:28  connected=True  recording=True  cur=rec_20261224_140728_02.mp4  open=[rec_20261224_140728_02.mp4]
+    2813.53 14:08:39  connected=False recording=False cur=rec_20261224_140728_02.mp4  open=[]
+    2839.53 14:09:05  connected=True  recording=True  cur=rec_20261224_140905_03.mp4  open=[rec_20261224_140905_03.mp4]
+    2952.53 14:10:58  connected=True  recording=True  cur=rec_20261224_141058_04.mp4  open=[rec_20261224_141058_04.mp4]
+    2985.53 14:11:31  connected=      recording=      cur=  open=[]
+    2985.53 14:11:31  （最后一行）connected= recording= cur=  open=[]
+
+== 网关确认断流: 停源后 40.8 秒（开机秒 2813.53，墙钟 14:08:39）第一次采到 connected=false
+   此刻 recording=False，正开着的段=[]
+   旧段 rec_20261224_140728_02.mp4: 确认断流后仍被网关打开的时长 0 秒（到 - 或采样结束），之后大小没再变
+
+== 恢复: 源重新就绪（开机秒 2834.61）后 4.9 秒重新连上
+   源就绪后 4.9 秒出现新的段文件 rec_20261224_140905_03.mp4（首个超过 4KB 的采样: 源就绪后 6.9 秒，大小 248757）
+   重新连上那一刻 recording=True cur=rec_20261224_140905_03.mp4
+
+== 预览快照（内容变了才记为一次新图）
+   停源前最后一张新图: 开机秒 2772.53；停源前共 302 张新图
+   网关重新连上（开机秒 2839.53）之后: 新图 146 张，第一张在连上后 0.0 秒（846a3588f90d）
+   连续「内容和上一秒相同」的最长一段: 25 秒；采样最后连续相同: 0 秒
+   取不到快照的采样行数: 1
+
+== 网关日志 gateway.log（56 行）
+   写帧失败                               0
+   录像写错误过多→重连                         0
+   拉流失败（打不开流，含断流期间的重试）                7
+   休眠后重连                              1
+   av_read_frame 失败（网关确认断流）           1
+   新录像段                               5
+   输入会话结束、封口                          1
+   新录像段的时间: 2026-12-24 14:02:56 rec_20261224_140256_00.mp4; 2026-12-24 14:05:14 rec_20261224_140514_01.mp4; 2026-12-24 14:07:28 rec_20261224_140728_02.mp4; 2026-12-24 14:09:05 rec_20261224_140905_03.mp4; 2026-12-24 14:10:58 rec_20261224_141058_04.mp4
+   av_read_frame 失败的时间: 2026-12-24 14:08:39
+== 标准输出 stdout.log（44 行，FFmpeg 库自己的提示在这里）
+   Invalid pts（预览编码器拒收）               0
+   时间戳未设置（包没有时间戳）                     2
+   非单调递减的时间戳被封装器拒绝                    0

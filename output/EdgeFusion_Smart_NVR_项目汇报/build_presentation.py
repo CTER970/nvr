@@ -11,7 +11,6 @@ from pptx.oxml.xmlchemy import OxmlElement
 from pptx.oxml.ns import qn
 
 OUT_DIR = Path(__file__).resolve().parent
-OUT_FILE = OUT_DIR / "EdgeFusion_Smart_NVR_项目汇报.pptx"
 
 prs = Presentation()
 prs.slide_width = Inches(13.333333)
@@ -728,13 +727,285 @@ card(s, 0.58, 4.32, 5.90, 1.34, "存储异常：错误分离必做 / 独立恢�
 card(s, 6.72, 4.32, 6.03, 1.34, "状态一致性：Web 只读安全快照", "拉流线程发布 connected / recording / cur_segment / reconnect_count / recovery_ms / last_error；Web 不再直接解引用 g_ic / g_rec。", "teal", title_size=12.2, body_size=10.2)
 meta_strip(s, [("触发", "断流 / 写失败 / 状态查询"),("网络恢复", "关旧段 → 建立新会话"),("录像恢复", "等关键帧 → 开新段"),("状态发布", "加锁或原子快照"),("验收", "新段可解码 + 状态一致")])
 
-# 文档属性与保存
+# 文档属性与保存（在文件末尾按 --out 保存）
 prs.core_properties.title = "EdgeFusion Smart NVR 项目汇报"
 prs.core_properties.subject = "项目背景、目标、架构、核心模块、完整数据流与协同逻辑"
 prs.core_properties.author = "CodeArts"
-prs.core_properties.keywords = "EdgeFusion, NVR, V821, IMX6ULL, RTSP, MP4, JPEG, 云端AI, SQLite"
-prs.core_properties.comments = "依据项目 README、PROJECT_INTRO.md 与 edgefusion_gateway/src 真实源码整理；所有流程图均为 PowerPoint 原生可编辑形状。"
+prs.core_properties.keywords = "EdgeFusion, NVR, V821, IMX6ULL, RTSP, MP4, JPEG, 云端AI, SQLite, 断流自恢复"
+prs.core_properties.comments = "依据项目 README、PROJECT_INTRO.md 与 edgefusion_gateway/src 真实源码整理；所有流程图均为 PowerPoint 原生可编辑形状。2026-12-24 增补第 19–21 页（EF-REC-01 候选版实现、单轮预验与边界，非正式验收）。"
+
+import argparse
+
+def set_notes(slide, text):
+    tf = slide.notes_slide.notes_text_frame
+    existing = tf.text.strip()
+    tf.text = (existing + "\n\n" if existing else "") + text
+
+
+def simple_box(slide, x, y, w, h, title, body, fill="white", line_color="line",
+               title_color="navy", body_color="slate", title_size=10.5, body_size=9.2):
+    s = shape(slide, x, y, w, h, fill, line_color, True)
+    textbox(slide, x+0.12, y+0.07, w-0.24, 0.26, title, title_size, title_color, True, margin=0.0)
+    textbox(slide, x+0.12, y+0.35, w-0.24, h-0.42, body, body_size, body_color, False, margin=0.0, line_spacing=1.1)
+    return s
+
+
+def set_row_heights(tbl, heights_in):
+    for row, h_in in zip(tbl.rows, heights_in):
+        row.height = Inches(h_in)
+
+
+# 第 17、18 页保留 12-18 规划稿原文不动，只在演讲者备注里加跳转说明，避免现场把规划当成已实现
+set_notes(prs.slides[16],
+          "【讲稿提示 · 2026-12-24 补】这一页（以及下一页）是 12 月 18 日立项时的规划稿，描述的是当时源码的薄弱点和目标设计。"
+          "截至 12 月 24 日，录像会话封口开新段、首段时间基准、JPEG 编码时间戳解耦这三项已经写进候选源码并跑过一轮可控源预验；"
+          "而本页提到的状态安全快照、写错与网络错误彻底分离、并发同步治理属于尚未完成的 S3，不能照本页说成全做完。"
+          "接着往后讲第 19–21 页（故障和影响 → 日志定位与修复前后时序 → 单轮预验与边界），正式进度看 18 号 §4。")
+set_notes(prs.slides[17],
+          "【讲稿提示 · 2026-12-24 补】本页副标题写的「目标设计，尚未实现」是 12 月 18 日时的状态，原图文字保留未改。"
+          "到 12 月 24 日：关旧段、等关键帧、开新段和首段基准已经实现并在候选版可控源单轮预验中见到效果；"
+          "但「存储异常独立恢复（RECORD_ERROR / 单次写错报异常 / 写错不打断连接）」「Web 只读安全状态快照 / 加锁同步」「首个有效包写入成功才报恢复的完整状态契约」还没做，AC 全部未签收。"
+          "具体落地版与未做清单见第 20、21 页备注。")
+
+# 19 断流自恢复：故障和影响
+s = base_slide("断流自恢复改造｜故障现象与业务影响", "06  改进方案 · 断流自恢复",
+               "源恢复后网关「连得上，却录不进新录像」：页面仍报录制中、目录没有新段、预览停住不动")
+textbox(s, 0.58, 1.44, 6.0, 0.2, "A 录像主链（remux 封装，不解码不转码）", 9.5, "blue", True, margin=0.0)
+cols19 = [(0.58, 2.10), (3.04, 2.10), (5.50, 2.10), (7.96, 2.10), (10.42, 2.33)]
+row19_a = [
+    ("视频源（原 V821）", "本轮换本机可控源", "external"),
+    ("拉流线程", "av_read_frame 取包", "process"),
+    ("录像 recorder", "remux 写 MP4", "process"),
+    ("MP4 分段文件", "关键帧切段/封口", "storage"),
+    ("录像列表与回放", "检查新段是否可播", "process"),
+]
+for i, (x, w) in enumerate(cols19):
+    t, sub, kind = row19_a[i]
+    node(s, x, 1.68, w, 0.78, t, sub, kind, 11.5, 9.0)
+    if i < len(cols19) - 1:
+        nx = cols19[i+1][0]
+        arrow(s, x+w+0.04, 2.07, nx-0.04, 2.07, "blue", 1.6)
+textbox(s, 0.58, 2.52, 6.0, 0.2, "B 预览旁路（软解抽帧出 JPEG，供 Web 与云 AI）", 9.5, "teal", True, margin=0.0)
+row19_b = [
+    ("同一输入码流包", "拉流线程顺序借用", "external"),
+    ("frame_grabber", "软解·节流·缩放", "process"),
+    ("MJPEG 编码", "输入帧带 PTS", "process"),
+    ("最新 JPEG 缓存", "只存最新一张", "data"),
+    ("Web 预览 /stream", "浏览器持续收图", "process"),
+]
+for i, (x, w) in enumerate(cols19):
+    t, sub, kind = row19_b[i]
+    node(s, x, 2.74, w, 0.78, t, sub, kind, 11.5, 9.0)
+    if i < len(cols19) - 1:
+        nx = cols19[i+1][0]
+        arrow(s, x+w+0.04, 3.13, nx-0.04, 3.13, "teal", 1.6)
+
+card(s, 0.58, 3.62, 5.96, 1.18, "本轮可控源对照怎么注入故障",
+     "IMX6ULL 本机测试源进程停 60 秒再启动（走本机回环）\n不断 Wi-Fi、不拔电、不拔排线；源重启后时间戳从头算", "red", title_size=11.5, body_size=9.6)
+card(s, 6.76, 3.62, 5.99, 1.18, "别和 12-19 真源历史基线混成一轮",
+     "12-19 旧版拉 V821 真流，停/起 V821 推流进程\n与本页 12-24 可控源轮次不同，真源结果单独核证", "amber", title_size=11.5, body_size=9.6)
+
+t19 = table(s, 0.58, 4.88, 12.17, 1.42, [
+    ["看什么", "旧版：同一流程下的现象", "候选版：同一流程下的单轮预验现象"],
+    ["对外状态", "确认断流后仍报「录制中」，直到停网关", "确认断流当秒变「未录制」，重连后写新段再恢复"],
+    ["录像文件", "没有新段，旧段一直开着；旧段解码出现坏帧", "旧段封口后大小不变；出现独立可解码新段并正常切段"],
+    ["预览画面", "重连时换过一张，随后长期冻结，报时间戳错误", "重连后持续出新图（断流无输入期自然停旧图）"],
+], col_widths=[1.85, 5.10, 5.22], font_size=10.0)
+set_row_heights(t19, [0.30, 0.38, 0.38, 0.38])
+shape(s, 0.58, 6.44, 12.17, 0.46, "navy", None, True)
+textbox(s, 0.76, 6.52, 11.82, 0.3, "核心影响：连接恢复 ≠ 业务恢复。页面仍报「录制中」，恢复后却没有生成新录像段。", 11.2, "white", True, PP_ALIGN.CENTER, margin=0.0)
+set_notes(s,
+          "【口述讲稿 · 约 50 秒】\n"
+          "这块板子在项目里是边侧网关：正常链路是 V821 通过 RTSP 推 H.264 压缩流给 IMX6ULL，拉流线程用一个循环取包，同一份压缩包先给录像器做重新封装存成 MP4 段，再旁路给抽帧模块软解、节流、编成 JPEG 更新预览缓存。录像全程不解码不转码。\n"
+          "我们这次改的是网关断流后的自恢复。为了每次断流动作可重复、不受现场 Wi-Fi 影响，12 月 24 日这轮对照把外部 V821 换成本机 Python 写的可控 RTSP 源，保持网关进程运行，把测试源停掉 60 秒再启动——注意它只是停本机源进程，不是断 Wi-Fi、也不是拔电。\n"
+          "结果旧版出现了一个很典型、也很危险的现象：连接明明已经恢复了，页面却还一直写着「录制中」，但录像目录里根本没有新的录像文件，旧段文件句柄一直开着；预览在重连那一瞬间换了一张图，之后就僵住不动了。也就是说，连接恢复和业务恢复完全是两回事。旁边这张表右列是候选版改完后的同一流程单轮预验表现：确认断流当秒状态就翻成未录制，恢复后出现独立的新段并能继续正常切段，预览也持续出新图。\n"
+          "【证据注脚与备查数字（不主动全念，被问再报）】\n"
+          "1. 证据目录：`.claude/learning/面试备战/项目备考/EF-REC-01证据/2026-12-24_上板验证/`（相对仓库根）。旧版窗口 13:54–14:00，候选版窗口 14:02–14:11。\n"
+          "2. 旧版数字备查：确认断流 `13:57:31`（`旧版/gateway.log:29`），到 `14:00:24` 停网关一直是 recording=true（172 秒窗口）；恢复后写帧失败 441 次、写错重连 21 次（`旧版/gateway.log:46–67` 为首轮，`summary.txt` 汇总）；无新段（`旧版/file_checks.txt:1–10`）；预览重连后仅新图 1 张，最长连续相同 145 秒（`旧版/summary.txt` 快照段，`sample.csv:232` 起 snap_md5=846a3588f90d 不变），`Invalid pts` 161 条（`旧版/stdout.log:42` 起）。\n"
+          "3. 候选版数字备查：写失败 0、写错重连 0；旧段 `14:08:39` 封口（`候选版/gateway.log:29–30`），新段 `14:09:05` 开（`:47`，915 帧解码 0 警告），`14:10:58` 切下一段（`:48`）。断流确认到重连前 25 秒快照不变是 `14:08:39.998–14:09:04.998`（`候选版/sample.csv` 该区间 `connected=False`）。\n"
+          "4. 12-19 真源历史基线备查：旧版网关拉 V821，V821 上 SIGINT 停起 `sample_rtsp`，168 次写帧失败、8 次写错重连；原件在 `D:\\EdgeFusion_wifi_backup_2026-12-18\\exp_fix_2026-12-19\\evidence\\trial_140947_truesrc\\`（`timeline.txt`、`gateway.log`），手册 20 号 §5.2 有相同记载。二进制 MD5 前缀 5e1496ab / fb126a3a 不是 git 提交号。\n"
+          "5. 口径边界：这是单轮预验，不签收 17 号任务书任何 AC；幻灯片快照图和日志均为 12-24 已有产物，本页未嵌图片、无外链，现场无网络也能讲。")
+
+# 20 断流自恢复：日志如何定位与修复前后时序
+s = base_slide("断流自恢复改造｜日志定位与修复前后时序", "06  改进方案 · 断流自恢复",
+               "定位顺序：先看页面与目录 → 确认已重连（排除没连上）→ 封装器 DTS 拒收 → 回到源码找为何仍写旧段")
+steps20 = [
+    "① 仍报录制中 · 目录无新段",
+    "② 采样确认已重新连上",
+    "③ 封装器报 DTS 回退拒收",
+    "④ 对日志与旧源码定根因",
+]
+for i, txt in enumerate(steps20):
+    x = 0.58 + i * 3.10
+    node(s, x, 1.50, 2.87, 0.42, txt, "", "process" if i < 3 else "danger", 10.0)
+    if i < 3:
+        arrow(s, x+2.89, 1.71, x+3.06, 1.71, "blue", 1.5)
+
+lane_xs = [1.84, 4.03, 6.22, 8.41, 10.60]
+lane_w = 2.02
+
+def lane_tag(y, title):
+    node(s, 0.58, y, 1.12, 0.62, title, "", "dark", 10.5)
+
+# 修复前双泳道
+shape(s, 0.58, 2.04, 12.17, 0.26, "red_l", None, True)
+textbox(s, 0.70, 2.07, 11.9, 0.2, "修复前：读失败只关输入，旧录像段没人关（源码行号为旧版）", 10.0, "red", True, margin=0.0)
+hdr19b = ["① 稳定录像", "② 读失败收尾", "③ 重连成功", "④ 新会话首包", "⑤ 循环后果"]
+for x, t in zip(lane_xs, hdr19b):
+    textbox(s, x, 2.33, lane_w, 0.18, t, 8.8, "muted", True, PP_ALIGN.CENTER, margin=0.0)
+lane_tag(2.54, "拉流线程")
+b1_l1 = [
+    ("av_read_frame 正常", "取包写当前段", "neutral"),
+    ("读失败 break", "只关输入，睡 3 秒", "danger"),
+    ("重开输入成功", "复用旧录像器对象", "danger"),
+    ("新包交给录像器", "第 21 次失败 break", "danger"),
+    ("主动重连", "写错循环反复", "danger"),
+]
+for x, (t, sub, k) in zip(lane_xs, b1_l1):
+    node(s, x, 2.54, lane_w, 0.62, t, sub, k, 9.8, 8.5)
+lane_tag(3.28, "录像器/段")
+b1_l2 = [
+    ("旧段开着", "ofmt / 头已写", "success"),
+    ("没人关段", "段状态原样冻结", "danger"),
+    ("waiting_key=0", "段起点仍是旧值", "danger"),
+    ("muxer 拒收 DTS", "8688001 ≥ 6000", "danger"),
+    ("recording=true", "无新段 · 旧段仍在写路径", "danger"),
+]
+for x, (t, sub, k) in zip(lane_xs, b1_l2):
+    node(s, x, 3.28, lane_w, 0.62, t, sub, k, 9.8, 8.5)
+for idx in (1, 3):
+    cx = lane_xs[idx] + lane_w / 2
+    arrow(s, cx, 3.17, cx, 3.26, "red", 1.3)
+
+# 修复后双泳道
+shape(s, 0.58, 4.04, 12.17, 0.26, "green_l", None, True)
+textbox(s, 0.70, 4.07, 11.9, 0.2, "修复后：读失败 → 关输入、封口旧段 → 重连后等关键帧开新段", 10.0, "green", True, margin=0.0)
+hdr20a = ["① 断流读失败", "② 收尾与封口", "③ 重连成功", "④ 等关键帧开新段", "⑤ 结果"]
+for x, t in zip(lane_xs, hdr20a):
+    textbox(s, x, 4.33, lane_w, 0.18, t, 8.8, "muted", True, PP_ALIGN.CENTER, margin=0.0)
+lane_tag(4.54, "拉流线程")
+b2_l1 = [
+    ("av_read_frame<0", "read_failed=1", "process"),
+    ("关输入后调封口", "读失败且继续运行", "process"),
+    ("同一录像器重连", "g_rec 不销毁重建", "process"),
+    ("分发新会话包", "本轮无写错重连", "process"),
+    ("稳定续录", "到期正常切下一段", "success"),
+]
+for x, (t, sub, k) in zip(lane_xs, b2_l1):
+    node(s, x, 4.54, lane_w, 0.62, t, sub, k, 9.8, 8.5)
+lane_tag(5.28, "录像器/段")
+b2_l2 = [
+    ("旧段尚开着", "等待会话结束信号", "neutral"),
+    ("close_segment", "写 trailer·关文件·清态", "success"),
+    ("无打开段", "waiting_key=1 · 基准作废", "data"),
+    ("丢弃非关键帧", "首关键帧 open 新文件", "success"),
+    ("单轮预验观察", "旧段不变 · 新段可解码", "success"),
+]
+for x, (t, sub, k) in zip(lane_xs, b2_l2):
+    node(s, x, 5.28, lane_w, 0.62, t, sub, k, 9.6, 8.3)
+for idx in (1, 3):
+    cx = lane_xs[idx] + lane_w / 2
+    arrow(s, cx, 5.17, cx, 5.26, "green", 1.3)
+
+simple_box(s, 0.58, 6.00, 5.98, 0.90,
+           "相邻改动｜JPEG 时间戳解耦（预览问题，成因独立）",
+           "送 MJPEG 编码器的 PTS 改用本地自增序号；不改网页、不贴编号水印、不重置编码器\n修的是预览被 pts≤last 拒收，和 MP4 拒写不是同一个错误",
+           "white", "teal", "teal", "slate", 9.8, 8.6)
+simple_box(s, 6.76, 6.00, 5.99, 0.90,
+           "相邻改动｜首段时间基准（修误切短段，不是修拒写）",
+           "段长从段内首个有效时间戳起算（优先 PTS，缺失退 DTS；都缺不参与算段龄）\n冷启动约 1 秒短段 → 约 61 秒；恢复后拒写是由上面封口开新段解决的",
+           "white", "blue", "blue", "slate", 9.8, 8.6)
+set_notes(s,
+          "【口述讲稿 · 约 90–120 秒（可直接按泳道从左往右讲）】\n"
+          "我定位这个问题没有一上来就怀疑时间戳，而是按四层顺序往下排。第一步看现象：断流恢复后目录里没有新文件，但接口和页面还报录制中。第二步排除「根本就没连上」：每秒采样里 connected 从 false 翻回了 true，日志里断流期间的「拉流失败」停了，取而代之的是封装器报「写帧失败」，而且标准输出里 MJPEG 报 Invalid pts 时出现了 12000 这种很小的新时间戳——说明重连已经成功，新会话的包也已经送到录像和抽帧了。第三步才去封装器输出找原因：看到 `non monotonically increasing dts ... 8688001 >= 6000`，意思是 MP4 封装器上一次记录到的解码时间戳已经到 8688001，而新会话来的包 DTS 只有 6000，封装器为了阻止时间轴倒退直接返回 -22 拒收。\n"
+          "拿这个报错去对旧源码（看上泳道），根因就清楚了：拉流线程读失败退出循环后，收尾只做了关闭 RTSP 输入上下文，根本没调用录像器的关段函数；重连时因为录像器指针 g_rec 非空，又原样沿用了旧对象。旧对象里段还开着、waiting_key 还是 0、段起点还是旧会话的值，于是新会话的包直接往旧文件写，DTS 变小被封装器拒收；录像器写失败只打日志返回 -1 不清状态，拉流侧连续写失败到第 21 次就 break 重连，回来还是往旧段写，变成死循环。状态字段 recording 又只看 ofmt 非空和文件头写过，断流没人清这两个标志，所以一直显示录制中。\n"
+          "改法看下泳道：只在确认读包失败并且网关还要继续运行这条出口，先关输入，再调用新增的 recorder_input_session_end 把当前旧段封口——它内部就是已有的 close_segment，写 trailer、关文件、释放输出上下文、把 ofmt 和 header_written 清零、把 waiting_key 置回 1 并把段时间基准作废。录像器对象本身保留，重连还是同一个对象；重连后非关键帧按原有规则丢弃，等到第一个关键帧才打开一个新文件。这样本轮旧段封口后可单独解码，新会话等关键帧开新段，不需要去改写 DTS，也不重启网关进程。\n"
+          "下面两张小卡是另外两个独立问题，别和主因搅在一起：一个是预览，MJPEG 编码器以前直接拿源视频帧的 PTS，源重启 PTS 变小就会因 pts<=last 被编码器拒收、不更新缓存，所以改成用本地自增序号当编码输入 PTS，编码器不重建、网页也不动；另一个是冷启动首段只有约 1 秒，旧代码会把无效 PTS（AV_NOPTS_VALUE）换算后当成段起点，后续关键帧就可能误切；当轮也有包时间戳缺失提示——现在段龄从段内第一个有效时间戳起算、优先 PTS 退 DTS。注意首段修复修的是误切，不是封装器拒写。\n"
+          "【证据注脚与备查行号】\n"
+          "1. 封装器原文：`旧版/stdout.log:40` `Application provided invalid, non monotonically increasing dts to muxer in stream 0: 8688001 >= 6000`；第 41 行下一条 `8688001 >= 12000`；`:39` 为 `AVFrame.pts=? trying to guess (8688001)`，`:42` 为 `Invalid pts (12000) <= last (8688001)`。单位是输出流时基 1/90000 的 tick（候选 `recorder.c:303`），不是毫秒。\n"
+          "2. 旧版源码行号（对应 `5e1496ab…`，四文件静态快照见 `EF-REC-01证据/2026-12-24_真源A_B对照/旧版源码/`，重编 `.text/.rodata/.data` 与板上旧二进制一致）：读失败分支 `stream_receiver.c:178–183`；ts 换算无 `AV_NOPTS_VALUE` 防护 `:189`；`++err_count > 20` 在第 21 次失败 break `:191–192`，返回 0 清 err_count `:194`（注意 0 含等关键帧丢弃非关键帧，见旧 `recorder.c:264`，且写接口成功≠已 fsync 落盘）；只关输入收尾 `:211–212`；重连复用 `g_rec` `:138`；`recording` 判定 `recorder.c:225`；写失败返回 -1 不改状态 `:311–322`；JPEG 源 pts 与送帧失败返回 `frame_grabber.c:185、190`。\n"
+          "3. 当前候选版源码行号：`stream_receiver.c:185–190`（`read_failed=1`）、`:194–206`（pts 缺退 dts，`ts_valid`）、`:208–212`（写错 >20 仍保留）、`:226–235`（先 `avformat_close_input` 再 `if (read_failed && g_running) recorder_input_session_end`）；`recorder.c:66–83`（close_segment 清 `ofmt/ost/header_written/waiting_key/start_ts_valid`）、`:264–296`（五步前四步：等关键帧、建有效基准、双有效到期切段、写头）、`:347–352`（薄封装）、`:230` 与 `:233–234`（recording 与未清 cur_path）；`frame_grabber.c:31、132–133、193–194`（`g_next_jpeg_pts`）。\n"
+          "4. 为什么不选 B 同文件偏移续写 / C 销毁重建录像器 / D 自检回退：方案评估原件 `output/EF-REC-01_方案图/EF-REC-01_S1方案与时序对比图_2026-12-23.html`（B/C/D 只做过纸面评估未实跑）。B 需额外定义片内断流空档，且同段续写不满足 R1/AC03 的独立开段要求；C 段序号归零且重建失败会让拉流线程退出；D 覆盖不了源时间戳续涨的断流、分层错误。写错超限 break 出口（新 `stream_receiver.c:209`）不置 read_failed、不走封口，是刻意留给存储错误处理（S3）的边界。")
+
+# 21 断流自恢复：验证与边界
+s = base_slide("断流自恢复改造｜单轮预验结果与边界", "06  改进方案 · 断流自恢复",
+               "以下均为 12-24 已有证据的离线呈现（单轮预验，非正式验收）：左侧看续录日志与快照序列，右侧看验证边界与注脚")
+
+textbox(s, 0.58, 1.46, 6.2, 0.22, "脱敏日志摘录（候选版 gateway.log，目录前缀与代码行号略去）", 10.0, "navy", True, margin=0.0)
+log_box = shape(s, 0.58, 1.71, 6.20, 1.28, "dark_bg", None, True)
+textbox(s, 0.74, 1.79, 5.90, 1.12,
+        "[14:08:39] av_read_frame: End of file，准备重连\n"
+        "[14:08:39] 输入会话结束, 封口当前录像段: rec_20261224_140728_02.mp4\n"
+        "[14:09:05] 新录像段: rec_20261224_140905_03.mp4\n"
+        "[14:10:58] 新录像段: rec_20261224_141058_04.mp4",
+        9.2, "line", False, font=FONT, margin=0.0, line_spacing=1.12)
+
+t21 = table(s, 0.58, 3.12, 6.20, 1.58, [
+    ["核对项", "候选版单轮预验结果"],
+    ["新段可用性", "915 帧完整解码无警告，随后正常切下一段"],
+    ["旧段与写错", "旧段封口后大小不变、0 警告；写失败与写错重连均为 0"],
+    ["模块测试", "板上 6 个用例退出码 0（其中 1 个为观察型）"],
+    ["首段与状态", "首段约 61 秒；断流当秒转未录制（cur_segment 残留见右）"],
+], col_widths=[1.35, 4.85], font_size=9.5)
+set_row_heights(t21, [0.28, 0.31, 0.34, 0.31, 0.34])
+
+ev_base = Path(__file__).resolve().parents[2] / ".claude" / "learning" / "面试备战" / "项目备考" / "EF-REC-01证据" / "2026-12-24_上板验证"
+assert ev_base.is_dir(), f"evidence dir not found: {ev_base}"
+snaps21 = [
+    ("候选版/快照/3_重连后第一张新图.jpg", "14:09:05 重连后首张新图", "MD5 846a3588…"),
+    ("候选版/快照/4_重连后10秒.jpg", "14:09:15 重连后 10 秒", "MD5 24b532d9…"),
+    ("候选版/快照/5_停网关前最后一秒.jpg", "14:11:30 停网关前最后一秒", "MD5 c8f6e30f…"),
+]
+textbox(s, 0.58, 4.80, 6.20, 0.24, "预览离线证据：重连后三张不同时刻快照依次变化（内嵌本文件）", 10.0, "teal", True, margin=0.0)
+# 左栏宽 6.20 放 3 张图：每张宽 1.98、步长 2.11（3×1.98 + 2×0.13 = 6.20），高按 16:9 原比例 = 1.11375
+for i, (rel, line1, line2) in enumerate(snaps21):
+    x = 0.58 + i * 2.11
+    p = ev_base / rel
+    assert p.is_file(), f"snapshot not found: {p}"
+    s.shapes.add_picture(str(p), Inches(x), Inches(5.08), Inches(1.98), Inches(1.11375))
+    textbox(s, x-0.04, 6.24, 2.06, 0.60, f"{line1}\n{line2}", 8.0, "slate", False, PP_ALIGN.CENTER, margin=0.0, line_spacing=1.08)
+
+simple_box(s, 7.02, 1.46, 5.73, 3.60,
+           "验证边界：单轮预验 ≠ 正式验收（未签收任何 AC）",
+           "· 本页范围：本机可控源旧版与候选版各一轮。正式用例未跑，不签收 AC。\n"
+           "· 真源与纯 Wi-Fi：本页可控源结果不外推；各真源轮次按工程交接单独判定。\n"
+           "· 模块用例不替代整机验证；不能凭本页推断源不重启、时间戳续涨时的行为。\n"
+           "· 状态边界：已测断流时 recording=false，cur_segment 仍是旧段名。单次写错状态未改、未验；写错超限出口不走新增封口。\n"
+           "· 未优化：该轮约 40 秒才确认断流；RTSP 转发时间戳和掉电恢复本轮不改。\n"
+           "· 测试口径：模块 6 用例退出码 0，其中 T6 为观察型（封装库照收无时间戳包），不是严格断言。",
+           "white", "red", "red", "slate", 11.0, 9.5)
+
+simple_box(s, 7.02, 5.20, 5.73, 1.70,
+           "证据注脚（原件路径，相对项目备考目录）",
+           "· 目录：EF-REC-01证据/2026-12-24_上板验证/\n"
+           "· 日志：候选版/gateway.log:29–30,47–48；旧版/summary.txt\n"
+           "· 文件核对：候选版/file_checks.txt:10–27；旧版/file_checks.txt:8–20\n"
+           "· 状态与测试：候选版/status_raw.jsonl:343；module_tests_output.txt:49–58\n"
+           "· 快照采样行：候选版/sample.csv:370,380,515（原图存于同名「快照/」目录）",
+           "white", "line", "navy", "slate", 9.8, 8.4)
+
+set_notes(s,
+          "【口述讲稿 · 约 50–60 秒】\n"
+          "最后这页看验证和边界，也顺便演示一下离线证据——现场不连板子也能讲。左上角是候选版网关日志的原文摘录，把目录前缀省略了、文件名没动：14:08:39 读到流结束的同时打出「输入会话结束，封口当前录像段」，中间是断流期间正常的重试，源 14:09:01 就绪后，14:09:05 开了新文件 `rec_20261224_140905_03.mp4`，到 14:10:58 又自然切到了下一段。\n"
+          "文件核对上，旧段封口后大小没再变，完整解码零警告；新段 915 帧完整解码零警告；整轮写帧失败和因写错重连都是零。模块测试程序在板上跑退出码是 0，不过其中第六个用例是只观察不判定的，用来确认没有时间戳的包封装库收不收——结果是收，只打两条弃用提示。\n"
+          "左下角是 Web 预览接口拿下来的三张原图，分别取自 14:09:05 重连后第一张、14:09:15 和停网关前最后一秒，三张图内容都不一样，采样序列显示重连后那一秒起每秒都有新图，预览编码器的 Invalid pts 是零。这里特意不用「旧版第一张 vs 候选版第一张」来比，因为样本是 30 秒循环，两张图 MD5 一模一样；旧版预览冻结要看它的采样序列——重连第 1 秒换了一张后，之后最长 145 秒内容不变，Invalid pts 有 161 条。\n"
+          "但请一定听清右边这列边界：这一切只是单轮预验，不是正式验收。第一，任务书里的正式用例未签收；第二，12-19 真源那 168 次失败、8 次重连是旧版停起 V821 推流进程的历史基线，不和本页可控源拼成一轮；第三，纯 Wi-Fi 和持续媒体时间轴要看独立证据，不能由本页推断；第四，状态与单次写错还没做，断流时 recording 虽然变 false 了，但 cur_segment 字段还挂着旧段名，单次写失败后的页面状态没有实测；第五，断流发现慢约 40 秒、RTSP 转发时间戳这些本轮都没优化。\n"
+          "【证据注脚与精确出处（相对仓库根）】\n"
+          "1. 日志原文：`EF-REC-01证据/2026-12-24_上板验证/候选版/gateway.log` 第 29、30、47、48 行（原行前缀含完整日期与模块行号 `[recorder.c:350]`、`[recorder.c:127]`，PPT 为可读性省略了目录路径与方括号内的代码位置，未改文字内容；完整原行在原件）。旧版对照行号：`旧版/gateway.log:26–29,46–67`、`旧版/stdout.log:40,42`。\n"
+          "2. 段解码与帧数：`候选版/file_checks.txt:10–14,17–27`（首段 915 帧/61.0s、旧段 550 帧 0 警告、新段 915 帧 0 警告）；`旧版/file_checks.txt:8–20`（首段 15 帧、旧段 555 帧含 1 个 corrupt decoded frame）。\n"
+          "3. 预览采样与快照原图（三张已嵌入 `.pptx` 包内 `ppt/media/`，无外部文件链接）：`候选版/快照/3_重连后第一张新图.jpg`（对应 `sample.csv:370` 14:09:05.996 md5 `846a3588f90d`）、`4_重连后10秒.jpg`（对应 `sample.csv:380` 14:09:15.996 md5 `24b532d97b17`）、`5_停网关前最后一秒.jpg`（对应 `sample.csv:515` 14:11:30.996 md5 `c8f6e30fb79f`，注：30 秒循环样本使该图与早前某帧相同，但与前一张 `24b532d9` 不同）。旧版冻结：`旧版/summary.txt`（重连后新图 1 张、最长连续相同 145 秒、Invalid pts 161）；候选版汇总：重连后新图 146 张、Invalid pts 0、最长连续相同 25 秒（发生在 14:08:39.998–14:09:04.998 断流未连接期）。\n"
+          "4. 状态残留与模块测试：`候选版/status_raw.jsonl:343`（`recording:false` 但 `cur_segment` 为 `rec_20261224_140728_02.mp4`）；`候选版/module_tests_output.txt:49–58`（T6 观察 10/10 写入成功，`:58` `EXIT=0`）。\n"
+          "5. 17 号 §6 各交付件入口（构建参数与 export CC 注意、二进制 MD5、测试配置要点与完整配置副本缺口、复跑命令、回退命令与 `.bak_20261224_5e1496ab`）已汇总在 18 号 §4「材料归档证据索引」与「第 17 号 §6 交付件与验收材料入口核查」两张表里。\n"
+          "6. 版式与再生成说明：本页为原生 PowerPoint 形状、表格和内嵌图片；本地检查记录与再生成命令见汇报目录 README。")
+
+# 文档属性与保存
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-prs.save(OUT_FILE)
-print(f"saved: {OUT_FILE}")
+parser = argparse.ArgumentParser(description="生成 EdgeFusion Smart NVR 中文项目汇报 PPT")
+parser.add_argument("--out", type=Path, required=True,
+                    help="输出 .pptx 路径（必须显式指定；传文件名时写到脚本同目录）")
+args = parser.parse_args()
+out_file = args.out if args.out.is_absolute() else (OUT_DIR / args.out)
+out_file.parent.mkdir(parents=True, exist_ok=True)
+prs.save(out_file)
+print(f"saved: {out_file}")
 print(f"slides: {len(prs.slides)}")

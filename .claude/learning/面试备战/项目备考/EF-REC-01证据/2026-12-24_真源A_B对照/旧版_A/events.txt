@@ -1,0 +1,22 @@
+16:47:47.910 (+3.047s) precheck_ok board_df=/dev/root       1.5G  686M  696M  50% / md5s=5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gate v821_sample_pid=275 keeper_pid=164 stream_buf=
+16:47:48.423 (+3.547s) config_diff_only_paths diff_lines=['storage_dir = /root/efrec01_truesrc/runs/old_A/recordings', 'sqlite_db_path = /root/efrec01_truesrc/runs/old_A/events.db', 'log_file = /ro
+16:47:56.714 (+11.844s) gateway_started pid=10613 state=ALIVE binary_md5=5e1496ab98a90f212da3e8ae96a8b8d8
+16:48:09.711 (+24.844s) cold_segment_first_seen name=rec_20261224_164806_00.mp4
+16:49:56.313 (+131.438s) segment_closed_observed name=rec_20261224_164806_00.mp4 size=3418051 total_closed=1 open_segments=rec_20261224_164950_01.mp4
+16:50:21.488 (+156.625s) baseline_ok closed=rec_20261224_164806_00.mp4 open_seg=rec_20261224_164950_01.mp4 open_age_s=25.2 closed_sizes={'rec_20261224_164806_00.mp4': 3418051} baseline_snap_new_samples=75 last_wall=16:50:19.131
+16:50:22.431 (+157.563s) A_stop_cmd_begin old_sample_pid=275 board_uptime=12514.85 stop_window_s=60
+16:50:26.466 (+161.594s) A_source_stopped_ack raw=TARGET=275 | AFTER= | PS_KEEPER | 12493.04 10750.35 board_uptime=12518.89
+16:50:32.926 (+168.063s) A_first_av_read_frame_observed line=28:[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连 observed_mono_rel=167.532 board_uptime=12525.35 during_window=True
+16:51:29.480 (+224.610s) A_stop_window_end_restore_cmd elapsed_from_stop_ack_s=63.828 elapsed_from_cmd_s=67.047
+16:51:31.602 (+226.735s) restore_v821_source reason=window_end result=PID=11591
+16:51:31.729 (+226.860s) A_new_sample_pid new_sample_pid=11591 old_sample_pid=275
+16:51:32.315 (+227.438s) T_ready_source_serving new_sample_pid=11591 old_sample_pid=275 board_uptime=12584.74 dt_from_restore_cmd_s=0.125
+16:51:32.315 (+227.438s) A_post_restore_observe_begin observe_s=150
+16:51:38.987 (+234.110s) A_gw_reconnect_open_input line=66:[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps board_uptime=12591.38
+16:54:10.225 (+385.360s) A_injection_summary_raw av_read_frame_count=1 first_av_read_frame=28:[2026-12-24 16:50:31] [WARN ] [stream_receiver.c:182] av_read_frame: End of file，准备重连 write_fail_lines=334 write_err_reconnect_lines=16 conn_fail_retry_lines=18
+16:54:10.829 (+385.954s) gateway_open_mp4_fds_before_stop count=1 lines=['l-wx------ 1 root root 64 Dec 24 16:48 10 -> /root/efrec01_truesrc/runs/old_A/recordings/rec_20261224_164950_01.mp4']
+16:54:10.829 (+385.954s) gateway_sigint_sent pid=10613
+16:54:13.083 (+388.219s) gateway_stop_result state=GONE dt_s=2.27
+16:54:19.154 (+394.282s) board_file_checks_begin full_decode_segments=['rec_20261224_164806_00.mp4', 'rec_20261224_164950_01.mp4']
+16:55:10.906 (+446.032s) board_file_checks_done 
+16:55:13.559 (+448.688s) pull_tar_begin 

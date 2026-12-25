@@ -1,0 +1,48 @@
+{
+  "旧版_A": {
+    "reconnect_open_input_line_no": 66,
+    "reconnect_open_input_log": "[2026-12-24 16:51:35] [INFO ] [stream_receiver.c:95] 视频流: h264 1920x1080 20/1 fps",
+    "window_start_wall": "2026-12-24 16:51:35",
+    "window_end_sigint_wall": "16:54:10.829",
+    "gw_alive_rows": 156,
+    "recording_true_rows": 156,
+    "connected_true_rows": 22,
+    "snap_new_1_rows": 0,
+    "distinct_snap_md5": 1,
+    "max_consecutive_same_md5_rows": 156,
+    "max_same_streak_ending_at": "16:54:10.131",
+    "cur_segment_row_counts": {
+      "rec_20261224_164950_01.mp4": 156
+    },
+    "tfdt_max_dev_s": {
+      "rec_20261224_164806_00.mp4": 0.0,
+      "rec_20261224_164950_01.mp4": 0.0
+    },
+    "window_end_sigint_wall_fixed_note": "由原始 driver_events.jsonl gateway_sigint_sent.pc_wall 修正原截断字符串，其他数值未改"
+  },
+  "候选版_A": {
+    "reconnect_open_input_line_no": 61,
+    "reconnect_open_input_log": "[2026-12-24 17:22:34] [INFO ] [stream_receiver.c:96] 视频流: h264 1920x1080 20/1 fps",
+    "window_start_wall": "2026-12-24 17:22:34",
+    "window_end_sigint_wall": "17:25:11.168",
+    "gw_alive_rows": 157,
+    "recording_true_rows": 145,
+    "connected_true_rows": 157,
+    "snap_new_1_rows": 73,
+    "distinct_snap_md5": 74,
+    "max_consecutive_same_md5_rows": 22,
+    "max_same_streak_ending_at": "17:25:10.654",
+    "cur_segment_row_counts": {
+      "rec_20261224_172049_01.mp4": 12,
+      "rec_20261224_172246_02.mp4": 123,
+      "rec_20261224_172449_03.mp4": 22
+    },
+    "tfdt_max_dev_s": {
+      "rec_20261224_171908_00.mp4": 0.0,
+      "rec_20261224_172049_01.mp4": 0.0,
+      "rec_20261224_172246_02.mp4": 0.0,
+      "rec_20261224_172449_03.mp4": 0.0
+    },
+    "window_end_sigint_wall_fixed_note": "由原始 driver_events.jsonl gateway_sigint_sent.pc_wall 修正原截断字符串，其他数值未改"
+  }
+}

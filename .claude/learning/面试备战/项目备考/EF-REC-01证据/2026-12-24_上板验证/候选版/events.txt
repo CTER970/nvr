@@ -1,0 +1,12 @@
+2466.34 2026-12-24 14:02:52 start label=new binary_md5=fb126a3af0acffcf3fecf22adb123afa
+2468.10 2026-12-24 14:02:54 source_ready pid=4336
+2468.16 2026-12-24 14:02:54 gateway_start pid=4353
+2742.28 2026-12-24 14:07:28 segment_open_observed name=rec_20261224_140728_02.mp4  closed_before=2
+2772.62 2026-12-24 14:07:59 mid_segment_reached closed=2 open=rec_20261224_140728_02.mp4  open_age_s=30
+2772.73 2026-12-24 14:07:59 stop_source pid=4336 is_test_src=yes
+2832.88 2026-12-24 14:08:59 source_stopped_60s_passed src_alive=no
+2834.61 2026-12-24 14:09:01 source_ready_again pid=9670
+2984.72 2026-12-24 14:11:31 gateway_stop pid=4353 open_fds_at_stop=1
+2985.35 2026-12-24 14:11:31 gateway_gone alive=no
+2987.51 2026-12-24 14:11:33 stop_source_final pid=9670
+2988.67 2026-12-24 14:11:35 end

@@ -1,0 +1,28 @@
+16:56:24.141 (+4.391s) precheck_ok board_df=/dev/root       1.5G  686M  696M  50% / md5s=5e1496ab98a90f212da3e8ae96a8b8d8  /root/efrec01_truesrc/bin/edgefusion_gateway_old | fb126a3af0acffcf3fecf22adb123afa  /root/edgefusion/gate v821_sample_pid=11591 keeper_pid=11584 stream_buf=
+16:56:24.794 (+5.047s) config_diff_only_paths diff_lines=['storage_dir = /root/efrec01_truesrc/runs/old_B/recordings', 'sqlite_db_path = /root/efrec01_truesrc/runs/old_B/events.db', 'log_file = /ro
+16:56:35.584 (+15.844s) gateway_started pid=12145 state=ALIVE binary_md5=5e1496ab98a90f212da3e8ae96a8b8d8
+16:56:50.284 (+30.547s) cold_segment_first_seen name=rec_20261224_165646_00.mp4
+16:58:07.901 (+108.157s) segment_closed_observed name=rec_20261224_165646_00.mp4 size=3592084 total_closed=1 open_segments=rec_20261224_165802_01.mp4
+16:58:33.896 (+134.157s) baseline_ok closed=rec_20261224_165646_00.mp4 open_seg=rec_20261224_165802_01.mp4 open_age_s=26.0 closed_sizes={'rec_20261224_165646_00.mp4': 3592084} baseline_snap_new_samples=72 last_wall=16:58:31.878
+16:58:37.326 (+137.579s) B_preflight_channels sample_pid_pre=11591 keeper_pid=11584 serial_ok=True sta_pre=NET_CONNECTED
+16:58:38.206 (+138.469s) B_wifi_disconnect_cmd sample_pid_pre=11591 board_uptime=13010.63
+16:58:47.459 (+147.719s) B_disconnect_poll sta=DISCONNECTED ping_ok=False
+16:58:47.459 (+147.719s) B_wifi_disconnected_confirmed method=wifi -a disable; wifi -d dt_from_cmd_s=10.14
+16:58:58.195 (+158.454s) B_outage_tick remain_s=49.3 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:08.926 (+169.188s) B_outage_tick remain_s=38.5 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:19.597 (+179.860s) B_outage_tick remain_s=27.9 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:30.287 (+190.547s) B_outage_tick remain_s=17.2 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:41.016 (+201.266s) B_outage_tick remain_s=6.5 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:51.761 (+212.016s) B_outage_tick remain_s=-4.3 sample_pid=11591 rtsp_listen=True av_read_frame_count=0 first_av_read_frame=NONE
+16:59:51.761 (+212.016s) B_wifi_restore_cmd window_actual_s=64.297 sample_pid_before_restore=11591
+17:00:36.865 (+257.125s) B_wifi_restore_step2_ladder 
+17:00:40.608 (+260.860s) restore_v821_wifi_fallback reason=step2 tail= wifi -t EdgeFusion-Board echo B_RESTORE_FALLBACK; ifconfig wlan0 up; wifi -a enable; wifi   -t EdgeFusion-Board B_RESTORE_FALLBACK WINF: wi
+17:01:19.389 (+299.641s) B_post_observe_begin observe_s=150 source_recovered=False
+17:02:28.557 (+368.813s) B_injection_summary_raw av_read_frame_count=0 first_av_read_frame=NONE write_fail_lines=0 write_err_reconnect_lines=0 sample_pid_pre=11591 sample_pid_end=11591
+17:02:31.752 (+372.000s) restore_v821_wifi_fallback reason=finally_unrestored tail= wifi -t EdgeFusion-Board echo B_RESTORE_FALLBACK; ifconfig wlan0 up; wifi -a enable; wifi   -t EdgeFusion-Board B_RESTORE_FALLBACK WINF: wi
+17:02:32.370 (+372.625s) gateway_open_mp4_fds_before_stop count=1 lines=['l-wx------ 1 root root 64 Dec 24 16:56 10 -> /root/efrec01_truesrc/runs/old_B/recordings/rec_20261224_165802_01.mp4']
+17:02:32.370 (+372.625s) gateway_sigint_sent pid=12145
+17:02:58.834 (+399.094s) gateway_stop_result state=STILL dt_s=26.47
+17:03:04.340 (+404.594s) board_file_checks_begin full_decode_segments=['rec_20261224_165646_00.mp4', 'rec_20261224_165802_01.mp4']
+17:03:48.689 (+448.938s) board_file_checks_done 
+17:03:51.161 (+451.422s) pull_tar_begin 
