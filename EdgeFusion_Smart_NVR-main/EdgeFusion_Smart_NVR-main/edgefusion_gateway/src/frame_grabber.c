@@ -28,6 +28,7 @@
 
 static AVCodecContext    *g_dec = NULL;        /* 解码器上下文: 初始化时创建, 释放时销毁 */
 static AVCodecContext    *g_enc = NULL;        /* MJPEG 编码器 */
+static int64_t            g_next_jpeg_pts = 0; /* 下一次送给 JPEG 编码器的时间戳 */
 static struct SwsContext *g_sws = NULL;        /* 缩放器 */
 static AVFrame           *g_dec_frame = NULL;  /* 解码输出帧 */
 static AVFrame           *g_dst_frame = NULL;  /* 缩放后的目标帧 (YUVJ420P) */
@@ -128,6 +129,9 @@ int frame_grabber_init(const frame_grabber_cfg_t *cfg, AVCodecParameters *codecp
     g_dst_frame->height = g_dst_h;
     g_dst_frame->format = AV_PIX_FMT_YUVJ420P;
 
+    /* 只在新建编码器后归零, 重连沿用原编码器时继续编号 */
+    g_next_jpeg_pts = 0;
+
     LOG_INF("frame_grabber 就绪: %dx%d -> %dx%d JPEG q=%d fps=%d",
             codecpar->width, codecpar->height, g_dst_w, g_dst_h, cfg->jpeg_quality, cfg->target_fps);
     return 0;
@@ -182,11 +186,12 @@ static void emit_jpeg_from_frame(void)
     /* 缩放到输出尺寸, 同时转成 YUVJ420P */
     sws_scale(g_sws, (const uint8_t *const *)g_dec_frame->data, g_dec_frame->linesize,
               0, g_dec_frame->height, g_dst_frame->data, g_dst_frame->linesize);
-    g_dst_frame->pts = g_dec_frame->pts;
 
     /* 编码: MJPEG 编码器一帧出一包, 送帧或取包失败就放弃这一帧 */
     AVPacket *pkt = av_packet_alloc();
     if (!pkt) return;
+    /* 不沿用源视频的时间戳, 避免重连后新画面的时间戳倒退 */
+    g_dst_frame->pts = g_next_jpeg_pts++;
     if (avcodec_send_frame(g_enc, g_dst_frame) < 0) { av_packet_free(&pkt); return; }
     if (avcodec_receive_packet(g_enc, pkt) < 0) { av_packet_free(&pkt); return; }
 

@@ -1,13 +1,14 @@
 /*
  * recorder.c —— 录像主线: 把 H.264 压缩包重封装成按关键帧切段的 fragmented MP4, 容量不足时删最旧段
  * 上游: stream_receiver.c: recorder_create、recorder_destroy、recorder_write_packet、
- *       recorder_get_status、recorder_set_segment_seconds;
+ *       recorder_input_session_end、recorder_get_status、recorder_set_segment_seconds;
  *       写包在拉流线程上, 读状态和改分段时长在 web 的连接线程上
  * 下游: FFmpeg 的 MP4 muxer, 文件落在录像目录; 录像目录本身还用来扫旧段和查剩余空间
  * 数据: 输入的 AVPacket 只读, 写文件用的是 av_packet_clone 出来的一份;
  *       录像器归 stream_receiver.c 所有
  * 生命周期: 录像器由 stream_receiver.c 创建一次、销毁一次: 首次连上源流后创建,
- *           拉流线程结束后销毁 (销毁时先关掉当前段), 中间重连沿用同一个
+ *           拉流线程结束后销毁 (销毁时先关掉当前段), 中间重连沿用同一个;
+ *           录像段不跨连接: 每次断流重连前先用 recorder_input_session_end 关掉当前段
  * 说明: 不解码不转码, 只改时间戳; 录像目录里的文件还会被 web.c 直接读 (录像列表与回放)
  */
 
@@ -37,7 +38,8 @@ struct recorder {
     AVStream        *ost;            /* 当前段的输出视频流 */
     char             cur_path[512];  /* 当前段的文件路径 */
     int              seg_index;      /* 已成功打开的段数, 文件名里的序号是它对 100 取余 */
-    double           seg_start_ts;   /* 当前段首个包的时间戳 (秒), 判断段是否到期用 */
+    double           seg_start_ts;   /* 当前段起点的时间戳 (秒), 判断段是否到期用; 下一个字段为 0 时它没有意义 */
+    int              start_ts_valid; /* 当前段是否已建立时间基准: 开段时为 0, 段内第一个带有效时间戳的包把它置 1 */
     int              header_written; /* 当前段的文件头是否已写入 */
     int              waiting_key;    /* 1 表示在等关键帧, 等到之前不开新段 */
     long             bytes_written;  /* 当前段已写字节数, 算码率用 */
@@ -60,7 +62,7 @@ static void make_path(recorder_t *r, char *out, size_t n)
 }
 
 /* 结束当前段: 写 trailer、关文件、释放输出上下文, 并回到等关键帧的状态; 没有打开的段时直接返回.
- * 由 recorder_write_packet 切段时和 recorder_destroy 调用 */
+ * 由 recorder_write_packet 切段时、recorder_input_session_end (断流) 和 recorder_destroy 调用 */
 static void close_segment(recorder_t *r)
 {
     if (!r->ofmt) return;
@@ -76,6 +78,8 @@ static void close_segment(recorder_t *r)
     r->ost = NULL;
     r->header_written = 0;
     r->waiting_key = 1;
+    /* 段的时间基准随段作废: 它是上一段 (可能是上一次连接) 的时间戳, 不能留给下一个段用 */
+    r->start_ts_valid = 0;
 }
 
 /*
@@ -116,6 +120,7 @@ static int open_segment(recorder_t *r)
     }
     r->header_written = 0;
     r->waiting_key = 1;
+    r->start_ts_valid = 0; /* 新段还没有时间基准, 等段内第一个带有效时间戳的包来建 */
     r->seg_index++;
     r->bytes_written = 0;
     r->seg_start_wall = time(NULL);
@@ -252,37 +257,48 @@ void recorder_set_segment_seconds(recorder_t *r, int seconds)
  * 职责: 把一个 H.264 压缩包写进当前录像段, 段到期后在关键帧处切到新段; 每段的第一包必须是关键帧
  * 调用: stream_receiver.c 的 receiver_thread, 每个视频包一次; 只有拉流线程调
  * 数据: pkt 只读, 写文件用的是 av_packet_clone 拷出来的一份, 不接管 pkt 的所有权;
- *       ts (秒) 只用来判断段是否到期; 返回 0 表示已写入或按规则丢弃, -1 表示这一包没写进去
+ *       ts (秒) 只用来判断段是否到期, ts_valid 为 0 时它没有意义、不参与判断;
+ *       返回 0 表示已写入或按规则丢弃, -1 表示这一包没写进去
  * 退出: 不循环; 单包写失败只返回 -1, 要不要重连由调用方按连续失败的次数决定
  */
-int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
+int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts, int ts_valid)
 {
     if (!r) return -1;
 
     /* 1. 等关键帧: 新段必须从关键帧开始, 否则解码端缺参考帧解不出来. 等到之前来的非关键帧丢弃 */
     if (r->waiting_key) {
         if (!is_key) return 0; /* 等关键帧期间的非关键帧直接丢弃 */
-        /* 关键帧到了: 手上没有打开的段就开一个 */
+        /* 关键帧到了: 手上没有打开的段就开一个 (新段的时间基准还是空的, 由第 2 步建立) */
         if (!r->ofmt) {
             if (open_segment(r) != 0) return -1;
-            r->seg_start_ts = ts;
         }
         r->waiting_key = 0;
     }
 
-    /* 2. 切段: 当前段已写过数据、这个包是关键帧、且离开段的时间已达到 segment_seconds,
-     *    三条同时成立才切. 所以只在关键帧处切, 实际段长不短于配置值 */
-    if (r->header_written && is_key && (ts - r->seg_start_ts) >= r->cfg.segment_seconds) {
+    /* 2. 建立段的时间基准: 段内第一个带有效时间戳的包就是段起点. 开段的包自己没有有效时间戳时
+     *    基准先空着 (close_segment 和 open_segment 都把它置成无效), 等后面第一个有效的包来补 */
+    if (!r->start_ts_valid && ts_valid) {
+        r->seg_start_ts = ts;
+        r->start_ts_valid = 1;
+    }
+
+    /* 3. 切段: 当前段已写过数据、这个包是关键帧、段起点和本包的时间戳都有效、
+     *    且离开段的时间已达到 segment_seconds, 同时成立才切. 所以只在关键帧处切, 实际段长不短于配置值;
+     *    任一侧时间戳无效时差值算不出来, 不切 */
+    if (r->header_written && is_key && r->start_ts_valid && ts_valid &&
+        (ts - r->seg_start_ts) >= r->cfg.segment_seconds) {
         close_segment(r);
         cleanup_disk(r);
         if (open_segment(r) != 0) return -1;
+        /* 新段从这个关键帧算起; 能走到这里 ts_valid 一定是 1 */
         r->seg_start_ts = ts;
+        r->start_ts_valid = 1;
         r->waiting_key = 0;
     }
 
-    /* 3. 写文件头: 每段只写一次, 放在第一个有效包之前 */
+    /* 4. 写文件头: 每段只写一次, 放在第一个有效包之前 */
     if (!r->header_written) {
-        /* 时间戳: 输出时基固定 1/90000, 第 4 步的重打也把输入当成 1/90000,
+        /* 时间戳: 输出时基固定 1/90000, 第 5 步的重打也把输入当成 1/90000,
          * 本函数拿不到源流的实际时基 */
         r->ost->time_base = (AVRational){1, 90000};
         /* 用 fragmented MP4, 降低对最终 trailer 的依赖, 提高写入中断后的可恢复性.
@@ -301,7 +317,7 @@ int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
         r->header_written = 1;
     }
 
-    /* 4. 拷一份去写: 时间戳从 1/90000 重打到输出时基 (两边相同, 数值不变),
+    /* 5. 拷一份去写: 时间戳从 1/90000 重打到输出时基 (两边相同, 数值不变),
      *    流下标固定为 0, 因为输出里只有这一路视频 */
     AVPacket *out = av_packet_clone(pkt);
     if (!out) return -1;
@@ -320,4 +336,17 @@ int recorder_write_packet(recorder_t *r, AVPacket *pkt, int is_key, double ts)
         LOG_WRN("写帧失败 ret=%d", ret);
     }
     return ret < 0 ? -1 : 0;
+}
+
+/*
+ * 职责: 输入会话结束 (取包失败, 接下来要重连) 时结束当前录像段: 封口、释放这一段的资源,
+ *       回到等关键帧的状态; 录像器对象本身保留, 重连后的第一个关键帧会开一个新文件
+ * 调用: stream_receiver.c 的 receiver_thread, 每次因取包失败断开连接后、重连之前调一次
+ * 数据: 没有打开的段时什么都不做 (重复调用安全); 录像器的最终释放仍归 recorder_destroy
+ */
+void recorder_input_session_end(recorder_t *r)
+{
+    if (!r || !r->ofmt) return;
+    LOG_INF("输入会话结束, 封口当前录像段: %s", r->cur_path);
+    close_segment(r);
 }

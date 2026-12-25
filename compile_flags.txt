@@ -1,0 +1,19 @@
+# EdgeFusion 边侧网关 —— 本机 clangd 配置（每行一个编译参数，给 clangd 读；Cursor 的 clangd 插件用它）
+# 只管跳转、补全、着色，不参与编译。真正的编译在 vmbuild 上 make，参数见
+# edgefusion_gateway/Makefile；下面照抄它的 CFLAGS，再加本机头文件目录。
+# clangd 会从源文件所在目录逐级往上找本文件，所以放在仓库根目录对整个仓库生效。
+# VS Code 的 C/C++ 插件不读本文件，它读 .vscode/c_cpp_properties.json，两边内容保持一致。
+--target=arm-linux-gnueabihf
+-std=gnu11
+-D_GNU_SOURCE
+-D_POSIX_C_SOURCE=200809L
+-D__STDC_CONSTANT_MACROS
+-D__STDC_LIMIT_MACROS
+# 项目自己的头文件（Makefile 第 19 行的 -I$(SRC_DIR)）
+-IEdgeFusion_Smart_NVR-main/EdgeFusion_Smart_NVR-main/edgefusion_gateway/src
+# 下面四个是 vmbuild 交叉编译工具链的头文件，顺序与真实编译器一致（说明见 .vscode/c_cpp_properties.json）：
+# gcc 自带头文件、include-fixed（limits.h）、libstdc++、sysroot 系统头文件（glibc/curl/openssl/sqlite3/json-c/FFmpeg）
+-I.dev-headers/sysroot-arm/gcc-include
+-I.dev-headers/sysroot-arm/include-fixed
+-I.dev-headers/sysroot-arm/tuple-include
+-I.dev-headers/sysroot-arm/usr/include

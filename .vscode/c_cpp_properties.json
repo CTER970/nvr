@@ -1,0 +1,48 @@
+{
+    // EdgeFusion 边侧网关 —— 本机 IntelliSense 配置（给 VS Code 的 C/C++ 插件 ms-vscode.cpptools 读）
+    // 只管跳转、补全、着色，不参与编译。真正的编译在 vmbuild 上 make，参数见
+    // edgefusion_gateway/Makefile，下面的 defines / cStandard 照抄它的 CFLAGS。
+    //
+    // includePath 按查找顺序，后四个与真实交叉编译器的搜索顺序一致
+    // （arm-buildroot-linux-gnueabihf-gcc -E -Wp,-v 的输出）：
+    //   1. 项目自己的头文件（Makefile 第 19 行的 -I$(SRC_DIR)）
+    //   2. gcc 自带头文件（stddef.h、stdarg.h 等）
+    //   3. gcc 的 include-fixed（limits.h 在这里）
+    //   4. 工具链的 libstdc++ 头文件（项目是 C，用不到；为了和编译器顺序一致而保留）
+    //   5. sysroot 的系统头文件（glibc、pthread、linux、curl、openssl、sqlite3、json-c，以及 FFmpeg 4.2.3）
+    //
+    // 2–5 是 2026-12-23 从 vmbuild 的交叉编译工具链原样拷到仓库根目录
+    // .dev-headers/sysroot-arm/ 的，和编译器看到的是同一套文件。该目录不入 git，
+    // 丢了要重新从 vmbuild 拷（工具链位置见 20 号手册 §4.2）。
+    "version": 4,
+    "configurations": [
+        {
+            "name": "EdgeFusion-ARM",
+            "intelliSenseMode": "linux-gcc-arm",
+            "cStandard": "gnu11",
+            "defines": [
+                "_GNU_SOURCE",
+                "_POSIX_C_SOURCE=200809L",
+                "__STDC_CONSTANT_MACROS",
+                "__STDC_LIMIT_MACROS"
+            ],
+            "includePath": [
+                "${workspaceFolder}/EdgeFusion_Smart_NVR-main/EdgeFusion_Smart_NVR-main/edgefusion_gateway/src",
+                "${workspaceFolder}/.dev-headers/sysroot-arm/gcc-include",
+                "${workspaceFolder}/.dev-headers/sysroot-arm/include-fixed",
+                "${workspaceFolder}/.dev-headers/sysroot-arm/tuple-include",
+                "${workspaceFolder}/.dev-headers/sysroot-arm/usr/include"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/EdgeFusion_Smart_NVR-main/EdgeFusion_Smart_NVR-main/edgefusion_gateway/src",
+                    "${workspaceFolder}/.dev-headers/sysroot-arm/gcc-include",
+                    "${workspaceFolder}/.dev-headers/sysroot-arm/include-fixed",
+                    "${workspaceFolder}/.dev-headers/sysroot-arm/tuple-include",
+                    "${workspaceFolder}/.dev-headers/sysroot-arm/usr/include"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ]
+}

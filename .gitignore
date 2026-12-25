@@ -13,5 +13,10 @@ __pycache__/
 inner_git_backup_0830/
 desktop.ini
 .workbuddy/
+
+# 本机编辑器跳转用的第三方文件（FFmpeg 官方头文件、vmbuild 拷来的 sysroot、clangd），体积大不入库
+.dev-headers/
+.dev-tools/
+
 刘秉航_*.docx
 刘秉航_*.pdf

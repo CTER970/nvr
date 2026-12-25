@@ -3,8 +3,9 @@
  * 上游: main.c 的 main (stream_receiver_start、stream_receiver_stop);
  *       web.c 的 serve_status (stream_receiver_get_status);
  *       conf.c 的 conf_apply_hot (stream_receiver_set_segment_seconds)
- * 下游: recorder.c 的 recorder_write_packet、frame_grabber.c 的 frame_grabber_feed、
- *       rtsp_server.c 的 rtsp_server_on_packet; 这三个模块的创建和释放也都由本文件代劳
+ * 下游: recorder.c 的 recorder_write_packet、recorder_input_session_end,
+ *       frame_grabber.c 的 frame_grabber_feed、rtsp_server.c 的 rtsp_server_on_packet;
+ *       这三个模块的创建和释放也都由本文件代劳
  * 数据: 包来自 cfg->rtsp_url 指向的 V821 摄像头. AVPacket 由本线程 av_read_frame 取得、
  *       av_packet_unref 归还; 三个下游只读借用, 不接管所有权
  * 生命周期: 线程由 stream_receiver_start 创建、stream_receiver_stop 等它结束;
@@ -104,9 +105,11 @@ static int open_input(const gateway_conf_t *cfg, AVFormatContext **pic, int *vst
  *       断线后按 rtsp_reconnect_s 重连
  * 调用: stream_receiver_start 用 pthread_create 启动, arg 是 main.c 静态配置的地址 (只读)
  * 数据: AVPacket 归本线程, 用 av_packet_unref 归还; 三个下游只读借用;
- *       recorder 全局只建一次, 重连后沿用
+ *       recorder 全局只建一次, 重连后沿用同一个录像器, 但录像段不跨连接:
+ *       取包失败后先封口当前段, 重连后等关键帧开新段
  * 退出: g_running 被 stream_receiver_stop 置 0 才返回; 取包失败、录像连续写失败超过 20 次
- *       都只断开当前连接去重连; 唯一的例外是 recorder_create 失败, 那时会跳出循环直接返回
+ *       都只断开当前连接去重连 (取包失败断开前会结束当前录像段, 写错超限不会);
+ *       唯一的例外是 recorder_create 失败, 那时会跳出循环直接返回
  */
 static void *receiver_thread(void *arg)
 {
@@ -133,7 +136,8 @@ static void *receiver_thread(void *arg)
         }
         g_ic = ic;
 
-        /* 2. 建录像器: 全局只建一次, 重连后沿用同一个 recorder (当前录像段不切).
+        /* 2. 建录像器: 全局只建一次, 重连后沿用同一个 recorder (录像器对象不重建;
+              录像段在取包失败时已由 recorder_input_session_end 结束, 见第 6 步).
          *    创建失败是唯一让线程直接退出的错误: 没有录像器, 后面的包无处可写 */
         if (!g_rec) {
             g_rec = recorder_create(&rcfg, ic->streams[vidx]->codecpar);
@@ -174,21 +178,34 @@ static void *receiver_thread(void *arg)
         AVPacket pkt;
         av_init_packet(&pkt);
         int err_count = 0;
+        /* 取包循环是不是因为取包失败跳出的: 跳出以后据此决定要不要结束录像段 */
+        int read_failed = 0;
         while (g_running) {
             int ret = av_read_frame(ic, &pkt);
             if (ret < 0) {
                 /* 取包失败 (断流或读错误): 放弃本次连接, 跳出循环, 关掉输入后去重连 */
                 char err[128] = {0}; av_strerror(ret, err, sizeof(err));
                 LOG_WRN("av_read_frame: %s，准备重连", err);
+                read_failed = 1;
                 break;
             }
             if (pkt.stream_index == vidx) {
                 int is_key = (pkt.flags & AV_PKT_FLAG_KEY) != 0;
-                /* 包时间戳换算成秒, 只给 recorder 判断录像段是否到期; 用的是源流自己的 time_base */
+                /* 包时间戳换算成秒, 只给 recorder 判断录像段是否到期; 用的是源流自己的 time_base.
+                 * 优先用 pts, pts 缺失 (AV_NOPTS_VALUE) 时退到 dts (av_read_frame 的注释: 有 B 帧的视频
+                 * pts 可能缺失, 不解码时 dts 更可靠); 两个都没有就标成无效, 让 recorder 不拿它算段龄 */
                 AVRational tb = ic->streams[vidx]->time_base;
-                double ts = tb.den ? pkt.pts * (double)tb.num / tb.den : 0;
+                double ts = 0;
+                int ts_valid = 0;
+                if (tb.den) {
+                    int64_t t = pkt.pts != AV_NOPTS_VALUE ? pkt.pts : pkt.dts;
+                    if (t != AV_NOPTS_VALUE) {
+                        ts = t * (double)tb.num / tb.den;
+                        ts_valid = 1;
+                    }
+                }
                 /* 录像 (主线): 连续写失败超过 20 次视为存储出了问题, 放弃本次连接去重连 */
-                if (recorder_write_packet(g_rec, &pkt, is_key, ts) != 0) {
+                if (recorder_write_packet(g_rec, &pkt, is_key, ts, ts_valid) != 0) {
                     if (++err_count > 20) { LOG_WRN("录像写错误过多，重连"); break; }
                 } else {
                     err_count = 0;
@@ -210,6 +227,12 @@ static void *receiver_thread(void *arg)
          *    还在运行就等够 rtsp_reconnect_s 秒回到第 1 步 */
         g_ic = NULL;
         avformat_close_input(&ic);
+
+        /* 因取包失败断开、而且还要继续运行: 这次输入会话到此为止, 让录像器封口当前段 (写 trailer、关文件),
+         * 重连后等关键帧再开新段. 录像写错超限那个出口不走这里; 停机时由 recorder_destroy 关段 */
+        if (read_failed && g_running) {
+            recorder_input_session_end(g_rec);
+        }
 
         if (g_running) {
             LOG_INF("休眠 %d 秒后重连...", cfg->rtsp_reconnect_s);

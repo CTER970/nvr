@@ -1,0 +1,17 @@
+{
+    // .dev-headers / .dev-tools 里是第三方头文件和 clangd 可执行文件，只给编辑器跳转用，
+    // 不进全仓库搜索、不监视变更，避免 Ctrl+Shift+F 被刷屏
+    "search.exclude": {
+        "**/.dev-headers": true,
+        "**/.dev-tools": true
+    },
+    "files.watcherExclude": {
+        "**/.dev-headers/**": true,
+        "**/.dev-tools/**": true
+    },
+    // Cursor 的 clangd 插件要一个 clangd 可执行文件，本机 PATH 上没有，这里指向放在仓库内的
+    // 官方发布版 19.1.2（来源 github.com/clangd/clangd/releases）。不写这一项的话，
+    // 插件会在第一次启动时提示从 GitHub 下载，而这台机器连 GitHub 时通时断。
+    // VS Code 没装 clangd 插件，会提示"未知配置项"，可以忽略。
+    "clangd.path": "${workspaceFolder}/.dev-tools/clangd/clangd_19.1.2/bin/clangd.exe"
+}
